@@ -5,8 +5,25 @@ Source: [ethereum/lean-sphincs PR 26](https://github.com/ethereum/lean-sphincs/p
 Assembler: [`tmp/geas`](../geas) @ [b2e2b00](https://github.com/fjl/geas/commit/b2e2b00).
 Workdir: [`tmp/sphincs-eq/`](.). Markers: 🔴 todo, 🟡 wip, 🟢 done, ⚪ dropped/moved, ⛔ blocked.
 
-Whole-program equivalence is out: 108 WOTS chains × 16 digit paths (Sol nested ifs, geas PC-relative jump),
-~800 uninterpreted keccaks per side. So: per-stage lemmas + stubbed glue + stubbed ABI shell.
+A large enough quantum computer breaks the elliptic-curve signatures (ECDSA over secp256k1) that Ethereum accounts
+rely on today. Hash-based signatures don't have this weakness: they rely only on the hash function. leanSPHINCS is
+such a scheme for Ethereum: FORS under a hypertree of WOTS+C keys (FIPS 205 layout), using Keccak-256, with a Lean 4
+proof of its security. Its EVM verifier, `LeanSphincs.sol`, is generated from the spec, along with its tests.
+
+PR 26 adds a second verifier, `LeanSphincs.eas`, written by hand in Geas EVM assembly. It keeps the same
+`verify(bytes32,bytes32,bytes32,bytes32,bytes)` ABI and edge-case behaviour. A verification costs ~69.4k gas instead
+of ~81.9k (15% less), and the runtime code grows from 11,582 to 14,037 bytes. The savings come from hand-written
+tricks: WOTS+C chains jump PC-relatively into an unrolled 15-step ladder, FORS level addresses stay on the stack, and a
+fast path handles canonically encoded calldata. The PR tests the geas verifier on the Solidity verifier's test cases
+and on 1,000 sampled signatures. Here we use hevm to check that the two verifiers agree on every input, not just on
+the tested ones.
+
+Checking the two whole programs against each other in one go is not feasible. A signature has 108 WOTS chains, and
+each chain takes one of 16 code paths depending on its digit: Solidity picks the path through nested `if`s, geas
+through a PC-relative jump. The paths multiply across chains. On top of that, each side computes ~800 Keccak hashes,
+which hevm treats as uninterpreted functions. So the proof is split into lemmas for the expensive stages (Phase 1),
+the glue between them with those stages stubbed out (Phase 2), and the ABI input handling with the whole verifier
+stubbed out (Phase 3).
 
 ## Phase 0: tooling
 - 🟢 Built geas from source. Reassembling the deploy wrapper gives exactly the committed `LeanSphincs.bin`.
