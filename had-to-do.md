@@ -27,4 +27,8 @@
 - geas's `jumpi @ordered` / `swap1` Merkle ordering merges into one path (Merge.hs).
 
 ## hevm improvements (branch, see git log)
-- (in progress) pre-solver time of equivalence pair queries
+- Equivalence pair pre-check (`src/EVM/Equivalence.hs`): before the full query (both path conditions + outputs
+  differ), ask about the path conditions alone; pairs whose conditions clash are done without encoding the outputs.
+  Pairs whose path conditions simplify to False are dropped up front. Chain harness (16 x 17 paths): 44 s instead of
+  a 15-min timeout.
+- (in progress) pre-solver time of a single pair query (hash-consing, pairwise keccak axioms)

@@ -5,3 +5,4 @@ gomod/
 gocache/
 logs/
 *.bin
+hevm-main

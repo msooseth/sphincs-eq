@@ -27,7 +27,7 @@ non-interface memory = independent junk G1 (Sol) / G2 (geas) from calldata)
   before MAIN ENTRY; geas macros are file-local, so no #include); `build.sh` compiles with the verifier's solc settings
 - [moved to Phase 2] digest, index extraction, WOTS+C encoding + digit-sum check, digit plumbing to each chain,
   FORS-roots / WOTS-pk hashes, final compare: kept as real code in the glue proof, only the expensive stages are stubbed
-- [wip] fors0, fors1 QED (~3 min each); fors2..15 running. fors0..15: `fors(t, base, p)` vs `%fors_tree_body(c, off)`; precondition base low 64 bits 0 (geas builds
+- [done] fors0..15 all QED (~3 min each: ~70 s pre-solver, ~105 s solver). fors0..15: `fors(t, base, p)` vs `%fors_tree_body(c, off)`; precondition base low 64 bits 0 (geas builds
   b_z with add, Sol with or). Concrete: agrees for c = 0, 7, 15
 - [done] chain: `chain(d, v)` vs jump into `%inline_chain_ladder` (one lemma covers all 108 chains: same macro,
   chain index only lives in memory). chain0..15 (digit fixed, together all digits) QED, 16-28 s each
@@ -59,6 +59,8 @@ everything the stage reads (P, ADRS, stack inputs), plus side-specific junk writ
 - geas non-canonical offsets do a self-STATICCALL with `gas()`: needs more gas than Sol; equivalence is modulo gas.
 
 ## Log
+- hevm `equiv-perf` branch: check-pairs first asks whether the two paths' conditions can hold together; full chain
+  harness (272 pairs, 256 with clashing digits): check-pairs 44 s, was a timeout at 15 min.
 - fixed-digit chain harnesses chain0..15 partition the digit range: together they are the chain lemma, one path each.
 - Sol FORS tree = 1024 paths: hevm forks on `mstore(byte(and(t,1), ..))` (`--max-mem-arg-split`, default 8);
   with `--max-mem-arg-split 0 --no-hash-cons` fors0 is QED in 3 min (58 s pre-solver, 112 s solver).
