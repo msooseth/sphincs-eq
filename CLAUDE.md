@@ -7,8 +7,9 @@
 - `+RTS -N4`: the hevm exe otherwise uses every hardware thread
 - never build and run hevm at the same time
 - `./ab.sh` (one run) and `./batch.sh` (two at a time) already apply these limits
-- a query bitwuzla can't fit in 2 GB (`bad_alloc`): give one solver more instead, e.g. `SOLVERS=1 SMTMEM=12000 ./ab.sh ...`,
-  and run nothing else alongside; check the "available" column of `free -m` first
+- bitwuzla's memory cap can always be raised if a query needs it (`bad_alloc` in the log): fewer solvers with more
+  memory each, e.g. `SOLVERS=1 SMTMEM=12000 ./ab.sh ...`, and run nothing else alongside; check the "available"
+  column of `free -m` first
 
 ## Results
 - runs: `hevm equivalence` with bitwuzla, `--max-mem-arg-split 0 --no-hash-cons` (path18: hash-consing on, its
