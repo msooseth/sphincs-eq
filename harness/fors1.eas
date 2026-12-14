@@ -1,0 +1,463 @@
+;;; leanSPHINCS EVM verifier in Geas assembly.
+;;;
+;;; Parameters (matching scripts/scheme.py and evm/src/LeanSphincs.sol):
+;;;   N = 18 bytes (144-bit hashes), layers = (5, 5, 18) bottom-first (H = 28),
+;;;   FORS: K = 16 trees of height A = 10,
+;;;   WOTS+C: V = 36 chains of length W = 16, target digit sum T = 340,
+;;;   message = 36 bytes (m0: 32 bytes, m1: 4 high bytes + 28 zero bytes),
+;;;   signature = 5646 bytes, 812 keccak256 calls.
+;;;
+;;; ABI:
+;;;   verify(bytes32 P, bytes32 root, bytes32 m0, bytes32 m1, bytes calldata sig)
+;;;     external pure returns (bool)
+;;;
+;;; Memory layout:
+;;;   0x00..0x11: P (18 bytes)
+;;;   0x08..0x27: P[8..17] (10 bytes) || ADRS (22 bytes)
+;;;               0x12: layer (1B), 0x13..0x1a: tree (8B), 0x1b: typ (1B),
+;;;               0x1c..0x1f: keypair (4B), 0x20..0x23: word2 (4B), 0x24..0x27: word3 (4B)
+;;;   0x28..0x39: payload slot 0 (18 bytes); 1-node hash length STEP = 0x3a (58B)
+;;;   0x3a..0x4b: payload slot 1 (18 bytes); 2-node hash length NODE = 0x4c (76B)
+;;;               (encoding hash length = 0x3e (62B): 0x3a..0x3d holds 4-byte counter)
+;;;   0x4c..0x5f: scratch overrun room (mstore at 0x3a ends at 0x5a <= 0x60)
+;;;   0x60..0x30f: LEAF/ROOTS buffer: P at 0x60, ADRS at 0x68, outputs from 0x88
+;;;               FORS_ROOTS hashes 328 bytes (0x148); WOTS_PK hashes 688 bytes (0x2b0)
+;;;   0x320..0x5a7: WOTS chain-start copy buffer (36 * 18 = 648 bytes)
+
+#pragma target "cancun"
+
+;;; ----------------------------------------------------------------------------
+;;; CONSTANTS ------------------------------------------------------------------
+
+#define N           = 18
+#define SIG_LEN     = 5646
+#define SIG_CD_OFF  = 0xc4              ; canonical calldata start of sig bytes
+
+#define AW          = 0x08              ; word offset for tail || ADRS
+#define AD_CHAIN_LO = 0x23              ; low byte of ADRS.word2 (chain index / tree height)
+#define AD_STEP_LO  = 0x27              ; low byte of ADRS.word3 (chain step / tree index lo)
+#define PL          = 0x28              ; payload slot 0 (18 bytes)
+#define PL1         = 0x3a              ; payload slot 1 (18 bytes)
+#define STEP_LEN    = 0x3a              ; 58 bytes: P || ADRS || node
+#define ENC_LEN     = 0x3e              ; 62 bytes: P || ADRS || M || counter
+#define NODE_LEN    = 0x4c              ; 76 bytes: P || ADRS || left || right
+
+#define LEAF        = 0x60              ; buffer for FORS_ROOTS and WOTS_PK
+#define LEAF_AW     = 0x68              ; LEAF + AW
+#define LEAF_OUT    = 0x88              ; LEAF + PL
+#define FORS_PK_LEN = 328               ; 0x28 + 16 * 18
+#define WOTS_PK_LEN = 688               ; 0x28 + 36 * 18
+#define WOTS_BUF    = 0x320             ; 648-byte copy buffer for WOTS chain inputs
+#define WOTS_BYTES  = 648               ; 36 * 18
+
+#define TYP_WOTS_PK    = 1 << 96
+#define TYP_TREE       = 2 << 96
+#define TYP_FORS_TREE  = 3 << 96
+#define TYP_FORS_ROOTS = 4 << 96
+#define TYP_ENCODING   = 7 << 96
+
+#define T_SUM       = 340
+#define MASK18      = 0xffffffffffffffffffffffffffffffffffff0000000000000000000000000000
+#define MASK_NIBBLE = 0x0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f
+#define MASK_BYTE   = 0x00ff00ff00ff00ff00ff00ff00ff00ff00ff
+#define MUL_SUM16   = 0x000100010001000100010001000100010001
+
+;; Digest domain frame: 0x00 || 0x28 || "leanSPHINCS:n18:h5.5.18:k16a10w16v36T340" (42 bytes)
+#define FRAME_LO    = 0x00286c65616e535048494e43533a6e31383a68352e352e31383a6b3136613130
+#define FRAME_HI    = 0x4e43533a6e31383a68352e352e31383a6b313661313077313676333654333430
+
+;; Signature byte offsets (relative to start of sig)
+#define AT_FORS     = 18
+#define AT_L0_WOTS  = 3186
+#define AT_L0_PATH  = 3838
+#define AT_L1_WOTS  = 3928
+#define AT_L1_PATH  = 4580
+#define AT_L2_WOTS  = 4670
+#define AT_L2_PATH  = 5322
+
+;; Relative PC jump offsets for an inline 15-step WOTS fallthrough ladder:
+;;   pc(1B) + add(1B) + jump(1B) = 3B to step_0;
+;;   step_0 = 9B (uses push0); step_1..step_14 = 10B each (push1 j);
+;;   step_15 (fallthrough exit) is at offset 3 + 9 + 14*10 = 152 (< 256).
+#define REL_TABLE = (3 << 248) | (12 << 240) | (22 << 232) | (32 << 224) | (42 << 216) | (52 << 208) | (62 << 200) | (72 << 192) | (82 << 184) | (92 << 176) | (102 << 168) | (112 << 160) | (122 << 152) | (132 << 144) | (142 << 136) | (152 << 128)
+
+;;; ----------------------------------------------------------------------------
+;;; INSTRUCTION MACROS ---------------------------------------------------------
+
+;; Load sibling from calldata, order (left, right) by t & 1, store to 0x28/0x3a,
+;; and advance t := t >> 1. Stack: [h, t, ..] -> [t', ..]
+#define %merkle_pair(cd_off) {      ; [h, t, ..]
+    push $cd_off                    ; [off, h, t, ..]
+    calldataload                    ; [sib, h, t, ..]
+    push 1                          ; [1, sib, h, t, ..]
+    dup4                            ; [t, 1, sib, h, t, ..]
+    and                             ; [bit, sib, h, t, ..]
+    jumpi @ordered                  ; [sib, h, t, ..]
+    swap1                           ; [h, sib, t, ..]
+ordered:                            ; [left, right, t, ..]
+    push PL                         ; [0x28, left, right, t, ..]
+    mstore                          ; [right, t, ..]
+    push PL1                        ; [0x3a, right, t, ..]
+    mstore                          ; [t, ..]
+    push 1                          ; [1, t, ..]
+    shr                             ; [t', ..]
+}
+
+;; Write ADRS at 0x08 and hash 76-byte internal node.
+#define %adrs_and_hash {            ; [adrs, ..]
+    push AW                         ; [0x08, adrs, ..]
+    mstore                          ; [..]
+    push NODE_LEN                   ; [0x4c, ..]
+    push 0                          ; [0, 0x4c, ..]
+    keccak256                       ; [h', ..]
+}
+
+;; Generic hypertree Merkle level (non-last): [h, t, base, ..] -> [h', t', base, ..]
+#define %merkle_level(z, cd_off) {  ; [h, t, base, ..]
+    %merkle_pair($cd_off)           ; [t', base, ..]
+    dup2                            ; [base, t', base, ..]
+    push $z << 32                   ; [z<<32, base, t', base, ..]
+    or                              ; [base_z, t', base, ..]
+    dup2                            ; [t', base_z, t', base, ..]
+    or                              ; [adrs, t', base, ..]
+    %adrs_and_hash                  ; [h', t', base, ..]
+}
+
+;; Hypertree Merkle level where 0x20..0x22 and 0x24..0x26 are already 0 (t' < 256):
+;; updates only bytes 0x23 (height z) and 0x27 (index t'). Saves 3 gas/level.
+#define %merkle_level_byte(z, cd_off) { ; [h, t, base, ..]
+    %merkle_pair($cd_off)           ; [t', base, ..]
+    push $z                         ; [z, t', base, ..]
+    push AD_CHAIN_LO                ; [0x23, z, t', base, ..]
+    mstore8                         ; [t', base, ..]
+    dup1                            ; [t', t', base, ..]
+    push AD_STEP_LO                 ; [0x27, t', t', base, ..]
+    mstore8                         ; [t', base, ..]
+    push NODE_LEN                   ; [0x4c, t', base, ..]
+    push 0                          ; [0, 0x4c, t', base, ..]
+    keccak256                       ; [h', t', base, ..]
+}
+
+;; Last level of a hypertree Merkle path (z = height): t' is always 0;
+;; consumes h, t, and base.
+#define %path_last_level(z, cd_off) { ; [h, t, base, ..]
+    push $cd_off                    ; [off, h, t, base, ..]
+    calldataload                    ; [sib, h, t, base, ..]
+    push 1                          ; [1, sib, h, t, base, ..]
+    dup4                            ; [t, 1, sib, h, t, base, ..]
+    and                             ; [bit, sib, h, t, base, ..]
+    jumpi @ordered                  ; [sib, h, t, base, ..]
+    swap1                           ; [h, sib, t, base, ..]
+ordered:                            ; [left, right, t, base, ..]
+    push PL                         ; [0x28, left, right, t, base, ..]
+    mstore                          ; [right, t, base, ..]
+    push PL1                        ; [0x3a, right, t, base, ..]
+    mstore                          ; [t, base, ..]
+    pop                             ; [base, ..]
+    push $z << 32                   ; [z<<32, base, ..]
+    or                              ; [adrs, ..]
+    %adrs_and_hash                  ; [h', ..]
+}
+
+;; FORS tree body using precomputed b9..b0 on stack:
+;; Stack in:  [t, b9, b8, b7, b6, b5, b4, b3, b2, b1, b0]
+;; Stack out: [b9, b8, b7, b6, b5, b4, b3, b2, b1, b0]
+#define %fors_tree_body(c, base_off) { ; [t, b9, b8, b7, b6, b5, b4, b3, b2, b1, b0]
+    push $base_off                  ; [off, t]
+    calldataload                    ; [sk, t]
+    push PL                         ; [0x28, sk, t]
+    mstore                          ; [t]
+    dup1                            ; [t, t]
+    dup12                           ; [b0, t, t]
+    or                              ; [adrs, t]
+    push AW                         ; [0x08, adrs, t]
+    mstore                          ; [t]
+    push STEP_LEN                   ; [0x3a, t]
+    push 0                          ; [0, 0x3a, t]
+    keccak256                       ; [h, t]
+
+    ;; Levels 1..9: b_z is at dup(12 - z) after dup1(t')
+    %merkle_pair($base_off + 18)    ; [t']
+    dup1                            ; [t', t']
+    dup11                           ; [b1, t', t']
+    or                              ; [adrs, t']
+    %adrs_and_hash                  ; [h, t']
+
+    %merkle_pair($base_off + 36)
+    dup1
+    dup10                           ; [b2, t', t']
+    or
+    %adrs_and_hash
+
+    %merkle_pair($base_off + 54)
+    dup1
+    dup9                            ; [b3, t', t']
+    or
+    %adrs_and_hash
+
+    %merkle_pair($base_off + 72)
+    dup1
+    dup8                            ; [b4, t', t']
+    or
+    %adrs_and_hash
+
+    %merkle_pair($base_off + 90)
+    dup1
+    dup7                            ; [b5, t', t']
+    or
+    %adrs_and_hash
+
+    %merkle_pair($base_off + 108)
+    dup1
+    dup6                            ; [b6, t', t']
+    or
+    %adrs_and_hash
+
+    %merkle_pair($base_off + 126)
+    dup1
+    dup5                            ; [b7, t', t']
+    or
+    %adrs_and_hash
+
+    %merkle_pair($base_off + 144)
+    dup1
+    dup4                            ; [b8, t', t']
+    or
+    %adrs_and_hash
+
+    %merkle_pair($base_off + 162)
+    dup1
+    dup3                            ; [b9, t', t']
+    or
+    %adrs_and_hash
+
+    ;; Level 10 (last): t' is constant c
+    push $base_off + 180            ; [off, h, t]
+    calldataload                    ; [sib, h, t]
+    push 1                          ; [1, sib, h, t]
+    dup4                            ; [t, 1, sib, h, t]
+    and                             ; [bit, sib, h, t]
+    jumpi @ordered                  ; [sib, h, t]
+    swap1                           ; [h, sib, t]
+ordered:                            ; [left, right, t, b9, b8, b7, b6, b5, b4, b3, b2, b1, b0]
+    push PL                         ; [0x28, left, right, t]
+    mstore                          ; [right, t]
+    push PL1                        ; [0x3a, right, t]
+    mstore                          ; [t]
+    pop                             ; [b9]
+    dup10                           ; [b0, b9]
+    push (10 << 32) | $c            ; [adrs_lo, b0, b9]
+    or                              ; [adrs, b9]
+    %adrs_and_hash                  ; [root_c, b9]
+    push LEAF_OUT + (18 * $c)       ; [out, root_c, b9]
+    mstore                          ; [b9]
+}
+
+#define %fors_tree_0 {              ; [b9, b8, b7, b6, b5, b4, b3, b2, b1, b0, d0]
+    dup11                           ; [d0, b9]
+    push 246                        ; [246, d0, b9]
+    shr                             ; [t, b9]
+    %fors_tree_body(0, SIG_CD_OFF + AT_FORS)
+}
+
+#define %fors_tree(c) {             ; [b9, b8, b7, b6, b5, b4, b3, b2, b1, b0, d0]
+    dup11                           ; [d0, b9]
+    push 256 - (10 * ($c + 1))      ; [sh, d0, b9]
+    shr                             ; [d0>>sh, b9]
+    push 0x3ff                      ; [0x3ff, d0>>sh, b9]
+    and                             ; [idx, b9]
+    push $c << 10                   ; [c<<10, idx, b9]
+    or                              ; [t, b9]
+    %fors_tree_body($c, SIG_CD_OFF + AT_FORS + (198 * $c))
+}
+
+;; Inline 15-step WOTS chain fallthrough ladder (exact 9B + 14*10B + 1B = 150B).
+;; Stack at every step: [v, rel_table, 0x3a, 0x28, 0x27, lo, hi, ..]
+#define %inline_step(j) {           ; [v, ..]
+    jumpdest                        ; [v, ..]
+    push $j                         ; [j, v, ..]
+    dup6                            ; [0x27, j, v, ..]
+    mstore8                         ; [v, ..]
+    dup4                            ; [0x28, v, ..]
+    mstore                          ; [..]
+    dup2                            ; [0x3a, ..]
+    push 0                          ; [0, 0x3a, ..]
+    keccak256                       ; [v', ..]
+}
+
+#define %inline_chain_ladder {      ; [v, ..]
+    %inline_step(0)
+    %inline_step(1)
+    %inline_step(2)
+    %inline_step(3)
+    %inline_step(4)
+    %inline_step(5)
+    %inline_step(6)
+    %inline_step(7)
+    %inline_step(8)
+    %inline_step(9)
+    %inline_step(10)
+    %inline_step(11)
+    %inline_step(12)
+    %inline_step(13)
+    %inline_step(14)
+    jumpdest                        ; [v_end, ..]
+}
+
+;; Inline WOTS chain i (even: digit from hi at dup8; odd: digit from lo at dup7).
+;; Stack: [rel_table, 0x3a, 0x28, 0x27, lo, hi, ..]
+#define %wots_inline_even_0 {       ; [..]
+    ;; Chain 0: 0x23 is already 0 from mstore(0x08, wots_base).
+    push WOTS_BUF                   ; [src, ..]
+    mload                           ; [v, ..]
+    dup2                            ; [rel_table, v, ..]
+    dup8                            ; [hi, rel_table, v, ..]
+    push 14                         ; [14, hi, rel_table, v, ..]
+    byte                            ; [d, rel_table, v, ..]
+    byte                            ; [rel_off, v, ..]
+    pc                              ; [pc, rel_off, v, ..]
+    add                             ; [target, v, ..]
+    jump                            ; [v, ..]
+    %inline_chain_ladder            ; [v_end, ..]
+    push LEAF_OUT                   ; [out, v_end, ..]
+    mstore                          ; [..]
+}
+
+#define %wots_inline_even(i, k) {   ; [..]
+    push $i                         ; [i, ..]
+    push AD_CHAIN_LO                ; [0x23, i, ..]
+    mstore8                         ; [..]
+    push WOTS_BUF + (18 * $i)       ; [src, ..]
+    mload                           ; [v, ..]
+    dup2                            ; [rel_table, v, ..]
+    dup8                            ; [hi, rel_table, v, ..]
+    push 14 + $k                    ; [14+k, hi, rel_table, v, ..]
+    byte                            ; [d, rel_table, v, ..]
+    byte                            ; [rel_off, v, ..]
+    pc                              ; [pc, rel_off, v, ..]
+    add                             ; [target, v, ..]
+    jump                            ; [v, ..]
+    %inline_chain_ladder            ; [v_end, ..]
+    push LEAF_OUT + (18 * $i)       ; [out, v_end, ..]
+    mstore                          ; [..]
+}
+
+#define %wots_inline_odd(i, k) {    ; [..]
+    push $i                         ; [i, ..]
+    push AD_CHAIN_LO                ; [0x23, i, ..]
+    mstore8                         ; [..]
+    push WOTS_BUF + (18 * $i)       ; [src, ..]
+    mload                           ; [v, ..]
+    dup2                            ; [rel_table, v, ..]
+    dup7                            ; [lo, rel_table, v, ..]
+    push 14 + $k                    ; [14+k, lo, rel_table, v, ..]
+    byte                            ; [d, rel_table, v, ..]
+    byte                            ; [rel_off, v, ..]
+    pc                              ; [pc, rel_off, v, ..]
+    add                             ; [target, v, ..]
+    jump                            ; [v, ..]
+    %inline_chain_ladder            ; [v_end, ..]
+    push LEAF_OUT + (18 * $i)       ; [out, v_end, ..]
+    mstore                          ; [..]
+}
+
+#define %wots_inline_pair(k) {      ; [..]
+    %wots_inline_even(2 * $k, $k)
+    %wots_inline_odd(2 * $k + 1, $k)
+}
+
+;; Height-5 Merkle path: consumes [h, leaf, base] -> [root]
+#define %path5(path_at) {           ; [h, leaf, base, ..]
+    %merkle_level(1, SIG_CD_OFF + $path_at)
+    %merkle_level(2, SIG_CD_OFF + $path_at + 18)
+    %merkle_level(3, SIG_CD_OFF + $path_at + 36)
+    %merkle_level(4, SIG_CD_OFF + $path_at + 54)
+    %path_last_level(5, SIG_CD_OFF + $path_at + 72) ; [root, ..]
+}
+
+;; Height-18 Merkle path: consumes [h, leaf, base] -> [root]
+;; For z = 11..17, t' < 128 and level 10 already zeroed bytes 0x20..0x22 & 0x24..0x26.
+#define %path18(path_at) {          ; [h, leaf, base, ..]
+    %merkle_level(1, SIG_CD_OFF + $path_at)
+    %merkle_level(2, SIG_CD_OFF + $path_at + 18)
+    %merkle_level(3, SIG_CD_OFF + $path_at + 36)
+    %merkle_level(4, SIG_CD_OFF + $path_at + 54)
+    %merkle_level(5, SIG_CD_OFF + $path_at + 72)
+    %merkle_level(6, SIG_CD_OFF + $path_at + 90)
+    %merkle_level(7, SIG_CD_OFF + $path_at + 108)
+    %merkle_level(8, SIG_CD_OFF + $path_at + 126)
+    %merkle_level(9, SIG_CD_OFF + $path_at + 144)
+    %merkle_level(10, SIG_CD_OFF + $path_at + 162)
+    %merkle_level_byte(11, SIG_CD_OFF + $path_at + 180)
+    %merkle_level_byte(12, SIG_CD_OFF + $path_at + 198)
+    %merkle_level_byte(13, SIG_CD_OFF + $path_at + 216)
+    %merkle_level_byte(14, SIG_CD_OFF + $path_at + 234)
+    %merkle_level_byte(15, SIG_CD_OFF + $path_at + 252)
+    %merkle_level_byte(16, SIG_CD_OFF + $path_at + 270)
+    %merkle_level_byte(17, SIG_CD_OFF + $path_at + 288)
+    %path_last_level(18, SIG_CD_OFF + $path_at + 306) ; [root, ..]
+}
+
+
+;;; HARNESS
+
+    push 0
+    calldataload
+    push 0
+    mstore
+    push 0x2040
+    calldataload
+    push PL
+    mstore
+    push 0x2060
+    calldataload
+    push 0x48
+    mstore
+    push 0x20
+    calldataload
+    push 64
+    shr
+    push 64
+    shl                             ; [base_0]
+    dup1
+    push 1 << 32
+    add
+    dup1
+    push 1 << 32
+    add
+    dup1
+    push 1 << 32
+    add
+    dup1
+    push 1 << 32
+    add
+    dup1
+    push 1 << 32
+    add
+    dup1
+    push 1 << 32
+    add
+    dup1
+    push 1 << 32
+    add
+    dup1
+    push 1 << 32
+    add
+    dup1
+    push 1 << 32
+    add                             ; b9 .. b0 on stack
+    push 0x40
+    calldataload
+    push 0x3ff
+    and
+    push 1 << 10
+    or                              ; t, then b9 .. b0
+    %fors_tree_body(1, SIG_CD_OFF + AT_FORS + (198 * 1))
+    push LEAF_OUT + (18 * 1)
+    mload
+    push PL
+    mstore
+    push 0x48
+    push 0
+    return
+

@@ -1,0 +1,7 @@
+solc-0.8.33
+geas
+hevm
+gomod/
+gocache/
+logs/
+*.bin
