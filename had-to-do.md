@@ -30,5 +30,5 @@
 - Equivalence pair pre-check (`src/EVM/Equivalence.hs`): before the full query (both path conditions + outputs
   differ), ask about the path conditions alone; pairs whose conditions clash are done without encoding the outputs.
   Pairs whose path conditions simplify to False are dropped up front. Chain harness (16 x 17 paths): 44 s instead of
-  a 15-min timeout.
+  a 15-min timeout (same flags, old hevm: 808 s; check-pairs 18x faster).
 - (in progress) pre-solver time of a single pair query (hash-consing, pairwise keccak axioms)

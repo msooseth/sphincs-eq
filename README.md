@@ -60,7 +60,8 @@ Whole verifier stubbed as `keccak(P, root, m0, m1, sig[0..5646])`.
 
 ## Log
 - hevm `equiv-perf` branch: check-pairs first asks whether the two paths' conditions can hold together; full chain
-  harness (272 pairs, 256 with clashing digits): check-pairs 44 s, was a timeout at 15 min.
+  harness (272 pairs, 256 with clashing digits): check-pairs 44 s vs 808 s on main (both `--no-hash-cons`); with
+  hash-consing on: 378 s.
 - fixed-digit chain harnesses chain0..15 partition the digit range: together they are the chain lemma, one path each.
 - Sol FORS tree = 1024 paths: hevm forks on `mstore(byte(and(t,1), ..))` (`--max-mem-arg-split`, default 8);
   with `--max-mem-arg-split 0 --no-hash-cons` fors0 is QED in 3 min (58 s pre-solver, 112 s solver).
