@@ -1,0 +1,23 @@
+warning: Git tree '/home/matesoos/development/hevm' is dirty
+evaluation warning: stdenv.isDarwin is deprecated, use stdenv.hostPlatform.isDarwin instead
+evaluation warning: stdenv.isLinux is deprecated, use stdenv.hostPlatform.isLinux instead
+hevm: done explore A 0.0s | paths 16 | partial 0
+hevm: done explore B 0.0s | paths 17 | partial 0
+hevm: done build-pairs 0.9s | toCheck 272
+hevm: check-pairs 266/272 | paths      0 (    0 partial) | SMT     282 done,   0 solving,   0 queued | hottest | tasks      0,   6 busy | 0:30
+hevm: check-pairs 267/272 | paths      0 (    0 partial) | SMT     283 done,   0 solving,   0 queued | hottest | tasks      0,   5 busy | 1:00
+hevm: check-pairs 268/272 | paths      0 (    0 partial) | SMT     284 done,   0 solving,   0 queued | hottest | tasks      0,   4 busy | 1:30
+hevm: check-pairs 268/272 | paths      0 (    0 partial) | SMT     284 done,   0 solving,   0 queued | hottest | tasks      0,   4 busy | 2:00
+hevm: check-pairs 268/272 | paths      0 (    0 partial) | SMT     284 done,   1 solving,   0 queued | hottest | tasks      0,   4 busy | 2:30
+hevm: check-pairs 269/272 | paths      0 (    0 partial) | SMT     285 done,   0 solving,   0 queued | hottest | tasks      0,   3 busy | 3:00
+hevm: check-pairs 269/272 | paths      0 (    0 partial) | SMT     285 done,   0 solving,   0 queued | hottest | tasks      0,   3 busy | 3:30
+hevm: check-pairs 269/272 | paths      0 (    0 partial) | SMT     285 done,   1 solving,   0 queued | hottest | tasks      0,   3 busy | 4:00
+hevm: check-pairs 270/272 | paths      0 (    0 partial) | SMT     286 done,   0 solving,   0 queued | hottest | tasks      0,   2 busy | 4:30
+hevm: check-pairs 270/272 | paths      0 (    0 partial) | SMT     286 done,   0 solving,   0 queued | hottest | tasks      0,   2 busy | 5:00
+hevm: check-pairs 271/272 | paths      0 (    0 partial) | SMT     287 done,   0 solving,   0 queued | hottest | tasks      0,   1 busy | 5:30
+hevm: check-pairs 271/272 | paths      0 (    0 partial) | SMT     287 done,   0 solving,   0 queued | hottest | tasks      0,   1 busy | 6:00
+hevm: done check-pairs 377.6s | sat 0 | unsat 272 | other 0 | slowest 13.2s
+hevm: done replay 0.0s | validated 0 | notReproducible 0 | cannotReplay 0
+   [32m[PASS][0m Contracts behave equivalently
+
+No discrepancies found

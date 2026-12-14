@@ -1,0 +1,9 @@
+hevm: done explore A 0.3s | paths 1 | partial 0
+hevm: done explore B 0.3s | paths 1 | partial 0
+hevm: done build-pairs 2.2s | toCheck 1
+hevm: check-pairs 0/1 | paths      0 (    0 partial) | SMT       0 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 0:30
+hevm: done check-pairs 28.0s | sat 0 | unsat 1 | other 0 | slowest 8.5s
+hevm: done replay 0.0s | validated 0 | notReproducible 0 | cannotReplay 0
+   [32m[PASS][0m Contracts behave equivalently
+
+No discrepancies found

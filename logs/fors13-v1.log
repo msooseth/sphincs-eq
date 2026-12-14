@@ -1,0 +1,17 @@
+warning: Git tree '/home/matesoos/development/hevm' is dirty
+evaluation warning: stdenv.isDarwin is deprecated, use stdenv.hostPlatform.isDarwin instead
+evaluation warning: stdenv.isLinux is deprecated, use stdenv.hostPlatform.isLinux instead
+hevm: done explore A 0.2s | paths 1 | partial 0
+hevm: done explore B 3.6s | paths 1 | partial 0
+hevm: done build-pairs 15.6s | toCheck 1
+hevm: check-pairs 0/1 | paths      0 (    0 partial) | SMT       0 done,   0 solving,   0 queued | hottest | tasks      0,   1 busy | 0:30
+hevm: check-pairs 0/1 | paths      0 (    0 partial) | SMT       0 done,   0 solving,   0 queued | hottest | tasks      0,   1 busy | 1:00
+hevm: check-pairs 0/1 | paths      0 (    0 partial) | SMT       0 done,   0 solving,   0 queued | hottest | tasks      0,   1 busy | 1:30
+hevm: check-pairs 0/1 | paths      0 (    0 partial) | SMT       0 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 2:00
+hevm: check-pairs 0/1 | paths      0 (    0 partial) | SMT       0 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 2:30
+hevm: check-pairs 0/1 | paths      0 (    0 partial) | SMT       0 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 3:00
+hevm: done check-pairs 181.4s | sat 0 | unsat 1 | other 0 | slowest 107.4s
+hevm: done replay 0.0s | validated 0 | notReproducible 0 | cannotReplay 0
+   [32m[PASS][0m Contracts behave equivalently
+
+No discrepancies found
