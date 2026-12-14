@@ -14,8 +14,6 @@ Whole-program equivalence is out: 108 WOTS chains × 16 digit paths (Sol nested 
   unless `FOUNDRY_SOLC` is set): `sol-runtime.txt`, 11582 B
 - 🟢 `geas-runtime.txt`, 14037 B
 - 🟢 `hevm exec` on both with the key0_0 test vector (`cd-valid0.txt`): both return 1
-- ⚪ dropped: whole-program partly-symbolic smoke: any symbolic sig byte reaches a branch through a hash; the stage
-  harnesses exercise the same hevm features (PC-relative jump fork, jumpi merge)
 
 ## Phase 1: stage lemmas (harness per stage per side; inputs from calldata; return outputs + interface memory;
 non-interface memory = independent junk G1 (Sol) / G2 (geas) from calldata)
