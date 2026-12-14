@@ -47,8 +47,10 @@ Whole verifier stubbed as `keccak(P, root, m0, m1, sig[0..5646])`.
 - 🔴 composition argument; caveats: modulo gas, modulo full 256-bit keccak collisions
 
 ## Risks
-- Sol writes at computed address `byte(and(t,1), 0x283a..)` + `calldatacopy(sub(0x62,b),..)`: may not simplify
-  to geas's form -> rewrite to `ITE`, or split on the bit in the harness
+- Sol writes at computed address `byte(and(t,1), 0x283a..)` + `calldatacopy(sub(0x62,b),..)`: with
+  `--max-mem-arg-split 0` they stay symbolic-index writes and the solver proves them equal to geas's merged `ITE` form
+  (fors, path5 QED), at ~105 s of solver time per FORS tree. Optional speedup: an hevm rewrite to an `ITE` of buffers;
+  only needed if path18 is too slow.
 - keccak input equality from different store sequences (mstore8 vs mstore, overlapping writes)
 
 ## Caveats
