@@ -8,15 +8,16 @@ Workdir: [`tmp/sphincs-eq/`](.). Markers: 🔴 todo, 🟡 wip, 🟢 done, ⚪ dr
 Whole-program equivalence is out: 108 WOTS chains × 16 digit paths (Sol nested ifs, geas PC-relative jump),
 ~800 uninterpreted keccaks per side. So: per-stage lemmas + stubbed glue + stubbed ABI shell.
 
-## Phase 0: tooling and smoke
+## Phase 0: tooling
 - 🟢 build geas (`./geas`); reassembled LeanSphincsDeploy.eas is byte-identical to committed LeanSphincs.bin
 - 🟢 forge build with official solc 0.8.33 (`./solc-0.8.33`, sha256 checked; nix shell's forge silently uses 0.8.31
   unless `FOUNDRY_SOLC` is set): `sol-runtime.txt`, 11582 B
 - 🟢 `geas-runtime.txt`, 14037 B
 - 🟢 `hevm exec` on both with the key0_0 test vector (`cd-valid0.txt`): both return 1
 
-## Phase 1: stage lemmas (harness per stage per side; inputs from calldata; return outputs + interface memory;
-non-interface memory = independent junk G1 (Sol) / G2 (geas) from calldata)
+## Phase 1: stage lemmas
+One harness per stage per side: inputs from calldata, returns outputs + interface memory; other memory gets
+independent junk per side.
 - 🟢 `gen.py` builds harness/NAME.{sol,eas} from the originals verbatim (Sol: the Yul functions; geas: everything
   before MAIN ENTRY; geas macros are file-local, so no #include); `build.sh` compiles with the verifier's solc settings
 - 🟢 fors0..15 all QED (~3 min each: ~70 s pre-solver, ~105 s solver). fors0..15: `fors(t, base, p)` vs `%fors_tree_body(c, off)`; precondition base low 64 bits 0 (geas builds
@@ -37,19 +38,20 @@ hashes, final compare.
   stub/{sol,geas}.txt
 - 🔴 hevm equivalence of the stubbed programs (canonical calldata, len 5646)
 
-## Phase 3: ABI shell (whole verifier stubbed as keccak(P, root, m0, m1, sig[0..5646]))
+## Phase 3: ABI shell
+Whole verifier stubbed as `keccak(P, root, m0, m1, sig[0..5646])`.
 - 🔴 selector, short calldata, callvalue, offsets (canonical / non-canonical / overflowing), len != 5646, truncated sig
 - 🔴 lemma: geas non-canonical path re-encodes exactly the canonical calldata for its self-STATICCALL
 
 ## Phase 4: write-up
 - 🔴 composition argument; caveats: modulo gas, modulo full 256-bit keccak collisions
 
-## Risks / possible hevm work
+## Risks
 - Sol writes at computed address `byte(and(t,1), 0x283a..)` + `calldatacopy(sub(0x62,b),..)`: may not simplify
   to geas's form -> rewrite to `ITE`, or split on the bit in the harness
 - keccak input equality from different store sequences (mstore8 vs mstore, overlapping writes)
 
-## Caveats found so far
+## Caveats
 - Sol side is checked at Yul-source level: harnesses recompile the Yul functions with the same solc and settings, but
   the deployed Sol bytecode inlines them differently. Trust base includes solc for the Sol side.
 - geas non-canonical offsets do a self-STATICCALL with `gas()`: needs more gas than Sol; equivalence is modulo gas.
