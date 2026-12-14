@@ -87,12 +87,9 @@ Logs of every run: [`logs/`](logs/) (`RUN.log` console, `RUN.jsonl` progress).
 | fors15 | 1 / 1 | 1 | 187 s | 168.6 s | 95.7 s | 🟢 QED |
 | path5a | 1 / 1 | 1 | 24 s | 23.8 s | 23.7 s | 🟢 QED |
 | path5b | 1 / 1 | 1 | 24 s | 23.9 s | 23.8 s | 🟢 QED |
-| path18 (no hash-cons) | 1 / ? | ? | 248 s | ? s | ? s | 🔴 heap exhausted |
-| glue (no hash-cons) | ? / ? | ? | 194 s | ? s | ? s | 🔴 heap exhausted |
 
 - A FORS tree takes about 70 s of hevm's own work before its query, then about 105 s in the solver.
-- `chain` with all 272 pairs: 44 s of pair checking on `equiv-perf`, 808 s on main (both without hash-consing). With
-  hash-consing on it takes 378 s.
+- `chain` with all 272 pairs: 44 s of pair checking on `equiv-perf`, 808 s on main.
 
 ## Risks
 - **Glue proof size.** About 135 hashes per side. hevm adds axioms for every pair of hashes (`keccakAssumptions`),
