@@ -19,8 +19,6 @@ Whole-program equivalence is out: 108 WOTS chains × 16 digit paths (Sol nested 
 non-interface memory = independent junk G1 (Sol) / G2 (geas) from calldata)
 - 🟢 `gen.py` builds harness/NAME.{sol,eas} from the originals verbatim (Sol: the Yul functions; geas: everything
   before MAIN ENTRY; geas macros are file-local, so no #include); `build.sh` compiles with the verifier's solc settings
-- ⚪ moved to Phase 2: digest, index extraction, WOTS+C encoding + digit-sum check, digit plumbing to each chain,
-  FORS-roots / WOTS-pk hashes, final compare: kept as real code in the glue proof, only the expensive stages are stubbed
 - 🟢 fors0..15 all QED (~3 min each: ~70 s pre-solver, ~105 s solver). fors0..15: `fors(t, base, p)` vs `%fors_tree_body(c, off)`; precondition base low 64 bits 0 (geas builds
   b_z with add, Sol with or). Concrete: agrees for c = 0, 7, 15
 - 🟢 chain: `chain(d, v)` vs jump into `%inline_chain_ladder` (one lemma covers all 108 chains: same macro,
@@ -30,9 +28,13 @@ non-interface memory = independent junk G1 (Sol) / G2 (geas) from calldata)
   `pathN(h0, e, p, base)` vs `%pathN(at)`: `pathN(h0, e, p, base)` vs `%pathN(at)`; preconditions e < 2^height, base low 64
   bits 0. Concrete: agree
 
-## Phase 2: glue (`gen2.py` -> stub/LeanSphincs.{sol,eas}, compiled to stub/{sol,geas}.txt) (both programs with chain ladder, FORS tree bodies, path bodies replaced by the same stub: keccak of
-everything the stage reads (P, ADRS, stack inputs), plus side-specific junk written to the stage's scratch)
-- 🔴 stubbed Sol (Yul function bodies) and stubbed geas (redefined macros)
+## Phase 2: glue
+Both programs with the chain ladder, FORS tree bodies and path bodies replaced by the same stub: keccak of everything
+the stage reads (P, ADRS, stack inputs), plus side-specific junk written to the stage's scratch. Everything else stays
+real code: digest, index extraction, WOTS+C encoding and digit-sum check, digits to each chain, FORS-roots and WOTS-pk
+hashes, final compare.
+- 🟢 `gen2.py` -> stub/LeanSphincs.{sol,eas} (Sol: Yul function bodies, geas: redefined macros), compiled to
+  stub/{sol,geas}.txt
 - 🔴 hevm equivalence of the stubbed programs (canonical calldata, len 5646)
 
 ## Phase 3: ABI shell (whole verifier stubbed as keccak(P, root, m0, m1, sig[0..5646]))
