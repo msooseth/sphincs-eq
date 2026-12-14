@@ -24,3 +24,8 @@
   ~8x slower on the chain harness; path18 spent minutes preparing its single pair. perf: `threadPaused` 42%,
   `StableName` table upkeep ~22% (`lookupHashTable`, `isAlive`, `gcStableNameTable`). Not fixed by `-A256m` (77 s) or
   `-C1` (67 s) on chain0 (baseline ~70 s).
+- Glue, geas side: hevm hangs (pure code, ignores SIGINT) right after the digit-sum `JUMPI` at pc 3323, with or
+  without merging (`--merge-max-budget 0`). perf: 99.7% in GHC's specialised `Expr` `==` (named
+  `$fEqCallInputs_$c==1`, 38 KB): equality of equal but separately built DAGs, exponential. Solidity side: 13 paths in
+  10 s. `./geas-only.sh CODEFILE TAG` explores one program alone. gdb can't attach (`ptrace_scope` 1): use a
+  profiling build (`dist-prof`).
