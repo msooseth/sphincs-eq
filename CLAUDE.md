@@ -9,5 +9,8 @@
 - `./ab.sh` (one run) and `./batch.sh` (two at a time) already apply these limits
 
 ## Results
-- a run that goes in the README Results table: add it to `results-runs.txt`, regenerate the table with `results.py`,
-  and `git add -f` its `logs/RUN.log` and `logs/RUN.jsonl`
+- runs: `hevm equivalence` with bitwuzla, `--max-mem-arg-split 0 --no-hash-cons` (path18: hash-consing on, its
+  merged `ITE`s need sharing), `--num-solvers 2 --smt-memory 2000`, `+RTS -N4 -M4g`; hevm main for chain0..15, fors,
+  path5, `equiv-perf` from `chain` (all 272 pairs) on
+- a run that goes in the README Results table: add it to `results-runs.txt`, regenerate the table with
+  `python3 -I results.py $(cat results-runs.txt)`, and `git add -f` its `logs/RUN.log` and `logs/RUN.jsonl`

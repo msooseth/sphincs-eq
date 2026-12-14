@@ -50,10 +50,6 @@ Whole verifier stubbed as `keccak(P, root, m0, m1, sig[0..5646])`.
 ## Results
 Logs of every run: [`logs/`](logs/) (`RUN.log` console, `RUN.jsonl` progress).
 
-`hevm equivalence` with bitwuzla, `--max-mem-arg-split 0 --no-hash-cons` (path18: hash-consing on), `--num-solvers 2`,
-`+RTS -N4 -M4g`. hevm main, except `chain` (all 272 pairs at once): `equiv-perf`. Table:
-`python3 -I results.py $(cat results-runs.txt)`.
-
 | Lemma | Paths Sol / geas | Pairs | Total | Check-pairs | Slowest query | Result |
 |---|---|---|---|---|---|---|
 | chain0 | 1 / 1 | 1 | 31 s | 28.0 s | 8.5 s | 🟢 QED |
