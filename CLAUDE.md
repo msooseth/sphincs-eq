@@ -14,3 +14,13 @@
   path5, `equiv-perf` from `chain` (all 272 pairs) on
 - a run that goes in the README Results table: add it to `results-runs.txt`, regenerate the table with
   `python3 -I results.py $(cat results-runs.txt)`, and `git add -f` its `logs/RUN.log` and `logs/RUN.jsonl`
+
+## hevm internals that matter here
+- Hash-consing (on by default; off with `--no-hash-cons`) is needed for path18 and the glue proof. path18: geas's merged
+  `ITE(bit, sib, h)` / `ITE(bit, h, sib)` use `h` twice per level, so without sharing the term doubles 18 times. Glue:
+  each stub hashes memory holding earlier stub hashes, so without sharing the terms grow exponentially. Both ran out of
+  heap without it.
+- Hash-consing is slow in build-pairs/check-pairs: ~47 s of the 62 s hevm spends preparing one chain pair; pair checking
+  ~8x slower on the chain harness; path18 spent minutes preparing its single pair. perf: `threadPaused` 42%,
+  `StableName` table upkeep ~22% (`lookupHashTable`, `isAlive`, `gcStableNameTable`). Not fixed by `-A256m` (77 s) or
+  `-C1` (67 s) on chain0 (baseline ~70 s).
