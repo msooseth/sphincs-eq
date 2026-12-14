@@ -5,8 +5,8 @@ Source: [ethereum/lean-sphincs PR 26](https://github.com/ethereum/lean-sphincs/p
 Assembler: [`tmp/geas`](../geas) @ [b2e2b00](https://github.com/fjl/geas/commit/b2e2b00).
 Workdir: [`tmp/sphincs-eq/`](.). Markers: 🔴 todo, 🟡 wip, 🟢 done, ⚪ dropped/moved, ⛔ blocked.
 
-Quantum computers threaten Ethereum's elliptic-curve signatures; leanSPHINCS is a hash-based replacement. PR 26 adds
-a hand-written Geas verifier, 15% cheaper in gas than the generated Solidity one. We check with hevm that the two agree
+Quantum computers threaten Ethereum's elliptic-curve signatures; [leanSPHINCS](https://github.com/ethereum/lean-sphincs) is a hash-based replacement.
+[PR 26](https://github.com/ethereum/lean-sphincs/pull/26) adds a hand-written Geas verifier, 15% cheaper in gas than the generated Solidity one. We check with hevm that the two agree
 on every input. Whole programs are too big for one check (108 chains × 16 paths each, ~800 keccaks per side), so we
 prove each stage, then the glue and the input handling with the stages stubbed out.
 
