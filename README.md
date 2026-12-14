@@ -48,9 +48,11 @@ Whole verifier stubbed as `keccak(P, root, m0, m1, sig[0..5646])`.
 - 🔴 composition argument; caveats: modulo gas, modulo full 256-bit keccak collisions
 
 ## Results
+Logs of every run: [`logs/`](logs/) (`RUN.log` console, `RUN.jsonl` progress).
+
 `hevm equivalence` with bitwuzla, `--max-mem-arg-split 0 --no-hash-cons` (path18: hash-consing on), `--num-solvers 2`,
 `+RTS -N4 -M4g`. hevm main, except `chain` (all 272 pairs at once): `equiv-perf`. Table:
-`python3 -I results.py $(cat results-runs.txt)`. Each run's console and progress log is kept in `logs/RUN.{log,jsonl}`.
+`python3 -I results.py $(cat results-runs.txt)`.
 
 | Lemma | Paths Sol / geas | Pairs | Total | Check-pairs | Slowest query | Result |
 |---|---|---|---|---|---|---|
