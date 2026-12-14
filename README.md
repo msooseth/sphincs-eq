@@ -91,29 +91,33 @@ Logs of every run: [`logs/`](logs/) (`RUN.log` console, `RUN.jsonl` progress).
 | path18 (no hash-cons) | 1 / ? | ? | 248 s | ? s | ? s | 🔴 heap exhausted |
 | glue (no hash-cons) | ? / ? | ? | 194 s | ? s | ? s | 🔴 heap exhausted |
 
-- FORS tree: ~70 s hevm-side before the query, ~105 s solver.
-- `chain` with all 272 pairs: check-pairs 44 s on `equiv-perf` vs 808 s on main (both `--no-hash-cons`); 378 s with
-  hash-consing on.
-- Hash-consing costs ~47 s of the 62 s hevm-side time of a chain pair.
+- A FORS tree takes about 70 s of hevm's own work before its query, then about 105 s in the solver.
+- `chain` with all 272 pairs: 44 s of pair checking on `equiv-perf`, 808 s on main (both without hash-consing). With
+  hash-consing on it takes 378 s.
+- Hash-consing accounts for about 47 s of the 62 s hevm spends preparing one chain pair.
 
 ## Risks
-- Glue proof: ~135 keccaks per side; hevm adds injectivity/congruence/distance axioms for every pair of keccaks
-  (`keccakAssumptions`), ~36k pairs. If the stub inputs don't simplify to identical terms on both sides, the query may
-  be too big -> improve hevm's keccak pair axioms, or split the glue at the layer boundaries.
-- path18 and the glue proof need hash-consing on, which made pair checking ~8x slower on the chain harness, and path18
-  sits in build-pairs for minutes -> hash-consing's cost in build-pairs/check-pairs is the next hevm fix.
+- **Glue proof size.** About 135 hashes per side. hevm adds axioms for every pair of hashes (`keccakAssumptions`),
+  about 36,000 pairs here. If the stub inputs don't simplify to identical terms on both sides, the query may be too big.
+  Then: improve hevm's hash-pair axioms, or split the glue at the layer boundaries.
+- **Hash-consing cost.** path18 and the glue proof need hash-consing, which made pair checking about 8× slower on the
+  chain harness, and path18 spent minutes preparing its single pair. A profile puts most of that time in the GHC
+  runtime: walking deep stacks at every GC (`threadPaused`, 42%) and maintaining the `StableName` table (~22%).
+  Next hevm fix.
 
 ## Caveats
-- Sol side is checked at Yul-source level: harnesses recompile the Yul functions with the same solc and settings, but
-  the deployed Sol bytecode inlines them differently. Trust base includes solc for the Sol side.
-- geas non-canonical offsets do a self-STATICCALL with `gas()`: needs more gas than Sol; equivalence is modulo gas.
+- The Solidity side is checked at the Yul-source level. The stage contracts recompile the Yul functions with the same
+  solc and settings, but the deployed bytecode inlines them differently, so solc is trusted for the Solidity side.
+- For a non-canonical signature offset, geas calls itself with `gas()`, so it needs more gas than Solidity. The
+  equivalence ignores gas.
 
 ## Log
-- Played out differently than feared: Sol's computed-address writes (`byte(and(t,1), 0x283a..)`,
-  `calldatacopy(sub(0x62,b),..)`) and keccak inputs built by different store sequences (`mstore8` vs `mstore`,
-  overlapping writes) needed no hevm change. hevm didn't fail to simplify them: it forked 1024 ways per FORS tree
-  (`--max-mem-arg-split`, default 8). With it 0 the writes stay symbolic-index and the solver proves them equal to
-  geas's merged `ITE` form. Optional speedup: an hevm rewrite of such writes to an `ITE` of buffers.
-- fixed-digit chain harnesses chain0..15 partition the digit range: together they are the chain lemma, one path each.
-- `chain` with all digits at once timed out on main: 272 pairs (16 Sol x 17 geas), most with clashing digit conditions,
-  each paying the full query -> path-condition pre-check on `equiv-perf`.
+- A feared problem didn't happen. Solidity orders Merkle nodes by writing to a computed address
+  (`mstore(byte(and(t,1), 0x283a..), h)`), and builds hash inputs with different stores than geas (`mstore8` vs
+  `mstore`, overlapping writes). hevm didn't fail to simplify these; it forked 1024 ways per FORS tree, because of
+  `--max-mem-arg-split` (default 8). With that set to 0 the writes stay symbolic and the solver proves them equal to
+  geas's merged `ITE` form. An hevm rewrite of such writes into an `ITE` of buffers would be an optional speedup.
+- Fixing the digit (chain0 to chain15) splits the chain lemma into 16 runs of one path each; together they cover every
+  digit.
+- `chain` with all digits at once timed out on main: 272 pairs (16 Solidity × 17 geas paths), most with clashing digit
+  conditions, each paying for the full query. That led to the path-condition pre-check on `equiv-perf`.
