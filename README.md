@@ -1,14 +1,13 @@
 # LeanSphincs.sol ≡ LeanSphincs.eas (hevm)
 
-Source: [ethereum/lean-sphincs PR 26](https://github.com/ethereum/lean-sphincs/pull/26),
-[`tmp/lean-sphincs`](../lean-sphincs) @ [2dc93d8](https://github.com/ethereum/lean-sphincs/commit/2dc93d8) (branch `pr26`).
-Assembler: [`tmp/geas`](../geas) @ [b2e2b00](https://github.com/fjl/geas/commit/b2e2b00).
-Workdir: [`tmp/sphincs-eq/`](.). Markers: 🔴 todo, 🟡 wip, 🟢 done, ⚪ dropped/moved, ⛔ blocked.
-
 Quantum computers threaten Ethereum's elliptic-curve signatures; [leanSPHINCS](https://github.com/ethereum/lean-sphincs) is a hash-based replacement.
 [PR 26](https://github.com/ethereum/lean-sphincs/pull/26) adds a hand-written Geas verifier, 15% cheaper in gas than the generated Solidity one. We check with hevm that the two agree
 on every input. Whole programs are too big for one check (108 chains × 16 paths each, ~800 keccaks per side), so we
 prove each stage, then the glue and the input handling with the stages stubbed out.
+
+We work on the PR at commit [2dc93d8](https://github.com/ethereum/lean-sphincs/commit/2dc93d8) and assemble it with
+[geas](https://github.com/fjl/geas) at commit [b2e2b00](https://github.com/fjl/geas/commit/b2e2b00). Each step below is
+marked 🟢 done, 🟡 in progress, 🔴 to do, ⛔ blocked, or ⚪ dropped or moved.
 
 ## Phase 0: tooling
 - 🟢 Built geas from source. Reassembling the deploy wrapper gives exactly the committed `LeanSphincs.bin`.
