@@ -36,8 +36,12 @@
   --eventlog-flush-interval=1`, then `ghc-events show X.eventlog > X.txt; python3 -I ccs.py X.txt 3`.
   `./geas-only.sh CODEFILE TAG` (`HEVM=` to pick the binary) explores one program alone.
 
-## Next (2026-12-14)
-- glue: both sides explore (13 / 19 paths), then build-pairs makes no progress (0/247 after 5 min, one core).
-  A profile of it was recorded in `prof/glue5.eventlog` (`ghc-events show` it, then `ccs.py`); read that first.
-- path18: build-pairs 22 s, pre-check query done, then heap exhausted (4 GB) building the full query.
-- hevm suite + eq-fuzz not yet run on `equiv-perf` da11a0e2; no regression test for it yet.
+## Next (2026-12-15)
+- glue: rerun with `RTS=-M9g SOLVERS=3 SMTMEM=4000 T=5400 ./ab.sh glue TAG --max-mem-arg-split 0` (last run, `s3m4`,
+  was stopped at ~41 queries with no unknowns). hevm reaches ~7.5 GB on glue.
+- bitwuzla's cap is `ulimit -v` (virtual memory): at `SMTMEM=2000` solvers die near 1.4 GB resident and the query
+  comes back `unknown` within seconds. Many fast `unknown`s mean: raise `SMTMEM`.
+- solvers idle at ~7 MB resident while hevm is busy means hevm is still writing the query text (it is built lazily
+  while sent). `perf record -p $(pgrep -x hevm)` on the normal binary shows what kind of work it is (e.g. `++` with
+  `threadStackOverflow` = a left-nested append); the profiling build shows where.
+- hevm suite + eq-fuzz not yet run on `equiv-perf`.

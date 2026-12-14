@@ -48,4 +48,12 @@
   chain only. path18's query preparation: never finished, now 8 s.
 - path18's query needs ~3 GB in bitwuzla: run with one solver and a bigger cap (`--num-solvers 1 --smt-memory 12000`);
   QED in 258 s.
-- (in progress) glue: hevm runs out of heap after 41 of 132 pairs
+- SMT encoding (`src/EVM/SMT.hs`): the abstract-arithmetic lemmas were built from the props before CSE, so each lemma
+  about a word read from copied memory wrote the whole 582-byte copy out byte by byte (13,550 times in 90 s on glue;
+  10 GB heap exhausted after 41 of 132 pairs). They now use the CSE'd props and names; the keccak pair assumptions
+  share named words too.
+- Query assembly: two quadratic list folds (declared variables, buffer reads) over tens of thousands of keccak
+  assumption props kept the solvers waiting for the query text; now linear.
+- Abstract arithmetic: terms were sorted by a node count that walked each term as a tree (80% of the time); now by
+  height, computed once per shared node.
+- (in progress) glue: queries now reach the solvers; needs `--smt-memory 4000` (bitwuzla dies at 2000)
