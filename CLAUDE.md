@@ -24,8 +24,10 @@
   ~8x slower on the chain harness; path18 spent minutes preparing its single pair. perf: `threadPaused` 42%,
   `StableName` table upkeep ~22% (`lookupHashTable`, `isAlive`, `gcStableNameTable`). Not fixed by `-A256m` (77 s) or
   `-C1` (67 s) or `-kc16m` (68 s) on chain0 (baseline ~70 s).
-- Glue, geas side: hevm hangs (pure code, ignores SIGINT) right after the digit-sum `JUMPI` at pc 3323, with or
-  without merging (`--merge-max-budget 0`). perf: 99.7% in GHC's specialised `Expr` `==` (named
-  `$fEqCallInputs_$c==1`, 38 KB): equality of equal but separately built DAGs, exponential. Solidity side: 13 paths in
-  10 s. `./geas-only.sh CODEFILE TAG` explores one program alone. gdb can't attach (`ptrace_scope` 1): use a
-  profiling build (`dist-prof`).
+- Glue, geas side hung after the digit-sum `JUMPI` (pc 3323) in `concKeccakSimpProps`' fixpoint `==`: fixed on
+  `equiv-perf` (da11a0e2). Fixes are only effective together (keyed `JoinBytes` alone: still hangs).
+- Profiling a hang: a hung hevm ignores SIGINT and never writes `.prof`, and gdb can't attach (`ptrace_scope` 1).
+  Build with `cabal build -j4 --enable-profiling --builddir dist-prof "--ghc-options=-fprof-auto-top -rtsopts"
+  exe:hevm` (binary under `dist-prof/.../ghc-9.12.3/...`), run with `+RTS -N1 -p -l-au -ol./X.eventlog
+  --eventlog-flush-interval=1`, then `ghc-events show X.eventlog > X.txt; python3 -I ccs.py X.txt 3`.
+  `./geas-only.sh CODEFILE TAG` (`HEVM=` to pick the binary) explores one program alone.

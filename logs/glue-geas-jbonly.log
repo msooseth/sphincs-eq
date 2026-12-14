@@ -1,0 +1,11 @@
+warning: Git tree '/home/matesoos/development/hevm' is dirty
+evaluation warning: stdenv.isDarwin is deprecated, use stdenv.hostPlatform.isDarwin instead
+evaluation warning: stdenv.isLinux is deprecated, use stdenv.hostPlatform.isLinux instead
+hevm: starting | paths      0 (    0 partial) | SMT       0 done,   0 solving,   0 queued | hottest | tasks     15,   2 busy | 0:30
+hevm: starting | paths      0 (    0 partial) | SMT       0 done,   0 solving,   0 queued | hottest | tasks     16,   2 busy | 1:00
+hevm: starting | paths      0 (    0 partial) | SMT       0 done,   0 solving,   0 queued | hottest | tasks     17,   2 busy | 1:30
+hevm: starting | paths      0 (    0 partial) | SMT       0 done,   0 solving,   0 queued | hottest | tasks     17,   2 busy | 2:00
+hevm: starting | paths      0 (    0 partial) | SMT       0 done,   0 solving,   0 queued | hottest | tasks     17,   2 busy | 2:30
+hevm: starting | paths      0 (    0 partial) | SMT       0 done,   0 solving,   0 queued | hottest | tasks     17,   2 busy | 3:00
+hevm: starting | paths      0 (    0 partial) | SMT       0 done,   0 solving,   0 queued | hottest | tasks     17,   2 busy | 3:30
+Using assertion code(s): 1
