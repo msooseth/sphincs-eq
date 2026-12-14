@@ -7,3 +7,7 @@
 - `+RTS -N4`: the hevm exe otherwise uses every hardware thread
 - never build and run hevm at the same time
 - `./ab.sh` (one run) and `./batch.sh` (two at a time) already apply these limits
+
+## Results
+- a run that goes in the README Results table: add it to `results-runs.txt`, regenerate the table with `results.py`,
+  and `git add -f` its `logs/RUN.log` and `logs/RUN.jsonl`
