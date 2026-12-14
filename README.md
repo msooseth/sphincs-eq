@@ -37,7 +37,8 @@ hashes, final compare.
 - 🟢 `gen2.py` -> stub/LeanSphincs.{sol,eas} (Sol: Yul function bodies, geas: redefined macros), compiled to
   stub/{sol,geas}.txt
 - 🟡 hevm equivalence of the stubbed programs, fully symbolic calldata (so the ABI paths of Phase 3 are in it too,
-  with the stubs); running
+  with the stubs). Needs hash-consing: each stub hash reads memory holding earlier stub
+  hashes, so without sharing the terms grow exponentially (heap exhausted exploring Sol); rerun running
 
 ## Phase 3: ABI shell
 Whole verifier stubbed as `keccak(P, root, m0, m1, sig[0..5646])`.
@@ -88,6 +89,7 @@ Logs of every run: [`logs/`](logs/) (`RUN.log` console, `RUN.jsonl` progress).
 | path5a | 1 / 1 | 1 | 24 s | 23.8 s | 23.7 s | 🟢 QED |
 | path5b | 1 / 1 | 1 | 24 s | 23.9 s | 23.8 s | 🟢 QED |
 | path18 (no hash-cons) | 1 / ? | ? | 248 s | ? s | ? s | 🔴 heap exhausted |
+| glue (no hash-cons) | ? / ? | ? | 194 s | ? s | ? s | 🔴 heap exhausted |
 
 - FORS tree: ~70 s hevm-side before the query, ~105 s solver.
 - `chain` with all 272 pairs: check-pairs 44 s on `equiv-perf` vs 808 s on main (both `--no-hash-cons`); 378 s with
@@ -98,7 +100,8 @@ Logs of every run: [`logs/`](logs/) (`RUN.log` console, `RUN.jsonl` progress).
 - Glue proof: ~135 keccaks per side; hevm adds injectivity/congruence/distance axioms for every pair of keccaks
   (`keccakAssumptions`), ~36k pairs. If the stub inputs don't simplify to identical terms on both sides, the query may
   be too big -> improve hevm's keccak pair axioms, or split the glue at the layer boundaries.
-- path18 with hash-consing on: hash-consing made pair checking ~8x slower on the chain harness.
+- path18 and the glue proof need hash-consing on, which made pair checking ~8x slower on the chain harness, and path18
+  sits in build-pairs for minutes -> hash-consing's cost in build-pairs/check-pairs is the next hevm fix.
 
 ## Caveats
 - Sol side is checked at Yul-source level: harnesses recompile the Yul functions with the same solc and settings, but
