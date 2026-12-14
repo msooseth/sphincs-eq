@@ -1,0 +1,10 @@
+warning: Git tree '/home/matesoos/development/hevm' is dirty
+evaluation warning: stdenv.isDarwin is deprecated, use stdenv.hostPlatform.isDarwin instead
+evaluation warning: stdenv.isLinux is deprecated, use stdenv.hostPlatform.isLinux instead
+hevm: done explore A 8.0s | paths 13 | partial 0
+hevm: done explore B 2.1s | paths 19 | partial 0
+hevm: done build-pairs 8.4s | toCheck 132
+hevm: check-pairs  41/132 | paths      0 (    0 partial) | SMT      41 done,   0 solving,   0 queued | hottest | tasks      0,  24 busy | 0:30
+hevm: Heap exhausted;
+hevm: Current maximum heap size is 4294967296 bytes (4096 MB).
+hevm: Use `+RTS -M<size>' to increase it.

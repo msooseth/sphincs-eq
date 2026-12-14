@@ -7,11 +7,14 @@
 - `+RTS -N4`: the hevm exe otherwise uses every hardware thread
 - never build and run hevm at the same time
 - `./ab.sh` (one run) and `./batch.sh` (two at a time) already apply these limits
+- a query bitwuzla can't fit in 2 GB (`bad_alloc`): give one solver more instead, e.g. `SOLVERS=1 SMTMEM=12000 ./ab.sh ...`,
+  and run nothing else alongside; check the "available" column of `free -m` first
 
 ## Results
 - runs: `hevm equivalence` with bitwuzla, `--max-mem-arg-split 0 --no-hash-cons` (path18: hash-consing on, its
   merged `ITE`s need sharing), `--num-solvers 2 --smt-memory 2000`, `+RTS -N4 -M4g`; hevm main for chain0..15, fors,
-  path5, `equiv-perf` from `chain` (all 272 pairs) on
+  path5, `equiv-perf` from `chain` (all 272 pairs) on. path18: `equiv-perf` ad56b755, `SOLVERS=1 SMTMEM=12000`
+  (bitwuzla used ~3 GB)
 - a run that goes in the README Results table: add it to `results-runs.txt`, regenerate the table with
   `python3 -I results.py $(cat results-runs.txt)`, and `git add -f` its `logs/RUN.log` and `logs/RUN.jsonl`
 

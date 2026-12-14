@@ -1,0 +1,84 @@
+{"ev":"start","t":4.4679909478873014e-6,"thread":"ThreadId 7"}
+{"ev":"phase-start","phase":"explore A","program":"A","t":3.108129894826561e-4,"thread":"ThreadId 7"}
+{"ev":"path-end","leaf":"success","t":7.632289984030649e-3,"thread":"ThreadId 13"}
+{"ev":"phase-end","partial":0,"paths":1,"phase":"explore A","program":"A","secs":7.597515010274947e-3,"t":7.910702988738194e-3,"thread":"ThreadId 7"}
+{"ev":"phase-start","phase":"explore B","program":"B","t":8.073988981777802e-3,"thread":"ThreadId 7"}
+{"ev":"path-end","leaf":"success","t":1.5795196988619864e-2,"thread":"ThreadId 17"}
+{"ev":"phase-end","partial":0,"paths":1,"phase":"explore B","program":"B","secs":7.844228006433696e-3,"t":1.591852799174376e-2,"thread":"ThreadId 7"}
+{"ev":"phase-start","pairs":1,"phase":"build-pairs","t":1.6018074995372444e-2,"thread":"ThreadId 7"}
+{"ev":"phase-end","pairs":1,"phase":"build-pairs","secs":8.419657999183983e-3,"t":2.443852397846058e-2,"thread":"ThreadId 7","toCheck":1}
+{"ev":"phase-start","pairs":1,"phase":"check-pairs","t":2.4562917998991907e-2,"thread":"ThreadId 7"}
+{"ev":"query-start","kind":"sat","of":1,"pair":0,"phase":"check-pairs","props":2,"query":0,"t":2.4858491990016773e-2,"thread":"ThreadId 19"}
+{"ev":"query-end","kind":"sat","query":0,"result":"sat (PhasePlain)","secs":1.1304170009680092e-2,"solveSecs":1.1096330010332167e-2,"t":3.6164505989290774e-2,"thread":"ThreadId 19","waitSecs":2.0783999934792519e-4}
+{"activity":null,"ev":"heartbeat","queries":[],"t":2.0006479540024884,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":1.9760374670149758,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":4.0011912509799,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":3.976580634014681,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":6.0021445649908856,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":5.97753379799542,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":8.0027888979821,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":7.97817815101007,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":10.003891489992384,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":9.979280461993767,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":12.004292443976738,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":11.979681496013654,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":14.004903241002467,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":13.980292533000465,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":16.00545140900067,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":15.980840720993001,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":18.00619001299492,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":17.981579386017984,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":20.006859786983114,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":19.982249029999366,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":22.007289860979654,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":21.982679264008766,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":24.00748988299165,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":23.982879276009044,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":26.007815408986062,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":25.983204712014413,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":28.00809711299371,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":27.983486556011485,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":30.008442925987765,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":29.983832358993823,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":32.00865487798001,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":31.984044211014407,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":34.00886491598794,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":33.98425424899324,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":36.00910324699362,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":35.98449228901882,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":38.00943508298951,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":37.984824245009804,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":40.00991954500205,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":39.98530834700796,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":42.01024062099168,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":41.985629964008695,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":44.01045167099801,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":43.985840943001676,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":46.01068394997856,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":45.98607338301372,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":48.01088338799309,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":47.986272751004435,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":50.01171848899685,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":49.98710776201915,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":52.01192535198061,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":51.987314565019915,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":54.012203498976305,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":53.98759279199294,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":56.012452871975256,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":55.987842055008514,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":58.01270312798442,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":57.988092562009115,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":60.01377628897899,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":59.98916561200167,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":62.01400448498316,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":61.98939372700988,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":64.01426222699229,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":63.98965159000363,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":66.01446077899891,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":65.98985010199249,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":68.01467211599811,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":67.9900613790087,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":70.01493801598554,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":69.9903272690135,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":72.01513443799922,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":71.99052356000175,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":74.01532855597907,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":73.9907178489957,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":76.01554669000325,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":75.99093591299606,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":78.01576317299623,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":77.99115243600681,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":80.01616277097492,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":79.99155159300426,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":82.01646991699818,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":81.99185919901356,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":84.01667847897625,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":83.99206786201103,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":86.01688062099856,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":85.99227009399328,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":88.01707156398334,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":87.99246089701774,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":90.01814091598499,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":89.99353030900238,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":92.01832614198793,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":91.99371553500532,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":94.01859549799701,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":93.99398471001768,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":96.01887501397869,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":95.99426440699608,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":98.01906707900343,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":97.99445640199701,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":100.01929095498053,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":99.99468019799679,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":102.01958357298281,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":101.99497277499177,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":104.0198658129957,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":103.99525516599533,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":106.02007407697965,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":105.99546305899275,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":108.02028543897904,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":107.99567478199606,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":110.0205174429866,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":109.99590664601419,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":112.02072418198804,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":111.99611368501792,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":114.02093439898454,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":113.99632387200836,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":116.02116629100055,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":115.99655533299665,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":118.02137294699787,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":117.99676248000469,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":120.02247077799984,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":119.99786024101195,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":122.02266874400084,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":121.99805764600751,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":124.02290763999918,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":123.99829700301052,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":126.02317785698688,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":125.99856728999293,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":128.0235102349834,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":127.99889946699841,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":130.0238388979924,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":129.99922819100902,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":132.02405134699075,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":131.99944079000852,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":134.02435227498063,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":133.9997416480037,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":136.02462818898493,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":136.00001755199628,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":138.0248369309993,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":138.0002262640046,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":140.02511441498064,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":140.00050335700507,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":142.02534473399282,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":142.00073409700417,"thread":"ThreadId 19"}]}
+{"activity":null,"ev":"heartbeat","queries":[],"t":144.02559948299313,"thread":"ThreadId 8","workers":[{"of":1,"pair":0,"phase":"check-pairs","props":2,"secs":144.00098871599766,"thread":"ThreadId 19"}]}

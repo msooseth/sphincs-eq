@@ -1,0 +1,12 @@
+warning: Git tree '/home/matesoos/development/hevm' is dirty
+evaluation warning: stdenv.isDarwin is deprecated, use stdenv.hostPlatform.isDarwin instead
+evaluation warning: stdenv.isLinux is deprecated, use stdenv.hostPlatform.isLinux instead
+hevm: done explore A 0.0s | paths 1 | partial 0
+hevm: done explore B 0.0s | paths 1 | partial 0
+hevm: done build-pairs 0.0s | toCheck 1
+hevm: done check-pairs 7.9s | sat 0 | unsat 0 | other 1 | slowest 7.5s
+hevm: done replay 0.0s | validated 0 | notReproducible 0 | cannotReplay 0
+   [31m[FAIL][0m Contracts may not behave equivalently
+   [33m[WARNING][0m hevm was only able to partially explore the contracts under test due to: 
+      1x -> SMT solver says: Unable to parse SMT solver output (maybe it got killed?): terminate called after throwing an instance of 'St9bad_alloc'
+

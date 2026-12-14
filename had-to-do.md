@@ -38,4 +38,14 @@
   the path-condition fixpoints compared each round's output structurally. Fixed all three (needed together): geas
   side of the glue explores in 15 s (19 paths) instead of hanging. Found by sampling a profiling build into the
   eventlog (`+RTS -p -l-au --eventlog-flush-interval=1`), since the hung process never exits to write a `.prof`.
-- (in progress) pre-solver time of a single pair query (hash-consing, pairwise keccak axioms)
+- Terms that were never hash-consed (`src/EVM/HashCons.hs`, `src/EVM/Expr.hs`): end states come straight out of
+  execution, and several traversals only remembered canonical nodes, so they walked these DAGs as trees: the
+  equivalence checker's renaming of fresh variables (glue build-pairs: stuck, now 9 s; path18: 22 s, now 0 s), storage
+  decomposition and the visit-once folds (path18 ran out of heap). All now also memoize by StableName. Regression
+  test: every traversal of a never-hash-consed DAG of nested keccaks, 2^64 nodes as a tree, finishes.
+- Keccak pair assumptions (`src/EVM/Keccak.hs`): for every pair of keccaks, three times per pair, both inputs were
+  rewritten in full just to read their lengths; nested keccaks made that quadratic. Now once per keccak, from the write
+  chain only. path18's query preparation: never finished, now 8 s.
+- path18's query needs ~3 GB in bitwuzla: run with one solver and a bigger cap (`--num-solvers 1 --smt-memory 12000`);
+  QED in 258 s.
+- (in progress) glue: hevm runs out of heap after 41 of 132 pairs

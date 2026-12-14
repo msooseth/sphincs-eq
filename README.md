@@ -26,7 +26,7 @@ and the memory later stages read. Memory the stage shouldn't read gets different
   zero (geas builds the per-level addresses with `add`, Solidity with `or`).
 - 🟢 **Merkle paths of layers 0 and 1** (path5a, path5b): `path5(h0, e, p, base)` against `%path5(at)`. Assumes
   `e < 2^5` and the low 64 bits of `base` zero.
-- 🟡 **Merkle path of layer 2** (path18): `path18(h0, e, p, base)` against `%path18(at)`. Assumes `e < 2^18` and the
+- 🟢 **Merkle path of layer 2** (path18): `path18(h0, e, p, base)` against `%path18(at)`. Assumes `e < 2^18` and the
   low 64 bits of `base` zero.
 
 ## Phase 2: glue
@@ -88,6 +88,7 @@ Logs of every run: [`logs/`](logs/) (`RUN.log` console, `RUN.jsonl` progress).
 | fors15 | 1 / 1 | 1 | 187 s | 168.6 s | 95.7 s | 🟢 QED |
 | path5a | 1 / 1 | 1 | 24 s | 23.8 s | 23.7 s | 🟢 QED |
 | path5b | 1 / 1 | 1 | 24 s | 23.9 s | 23.8 s | 🟢 QED |
+| path18 | 1 / 1 | 1 | 258 s | 257.5 s | 257.2 s | 🟢 QED |
 
 - A FORS tree takes about 70 s of `hevm`'s own work before its query, then about 105 s in the solver.
 - `chain` with all 272 pairs: 44 s of pair checking on `equiv-perf`, 808 s on main.

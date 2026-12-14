@@ -1,0 +1,9 @@
+warning: Git tree '/home/matesoos/development/hevm' is dirty
+evaluation warning: stdenv.isDarwin is deprecated, use stdenv.hostPlatform.isDarwin instead
+evaluation warning: stdenv.isLinux is deprecated, use stdenv.hostPlatform.isLinux instead
+hevm: done explore A 9.0s | paths 13 | partial 0
+hevm: done explore B 15.8s | paths 19 | partial 0
+hevm: build-pairs   0/247 | paths      0 (    0 partial) | SMT       0 done,   0 solving,   0 queued | hottest | tasks      0,   1 busy | 0:30
+hevm: done build-pairs 8.7s | toCheck 132
+hevm: check-pairs  21/132 | paths      0 (    0 partial) | SMT      21 done,   2 solving,  15 queued | hottest | tasks      0,  24 busy | 1:07
+hevm: check-pairs  21/132 | paths      
