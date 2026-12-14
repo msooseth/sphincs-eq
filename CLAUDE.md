@@ -31,3 +31,9 @@
   exe:hevm` (binary under `dist-prof/.../ghc-9.12.3/...`), run with `+RTS -N1 -p -l-au -ol./X.eventlog
   --eventlog-flush-interval=1`, then `ghc-events show X.eventlog > X.txt; python3 -I ccs.py X.txt 3`.
   `./geas-only.sh CODEFILE TAG` (`HEVM=` to pick the binary) explores one program alone.
+
+## Next (2026-12-14)
+- glue: both sides explore (13 / 19 paths), then build-pairs makes no progress (0/247 after 5 min, one core).
+  A profile of it was recorded in `prof/glue5.eventlog` (`ghc-events show` it, then `ccs.py`); read that first.
+- path18: build-pairs 22 s, pre-check query done, then heap exhausted (4 GB) building the full query.
+- hevm suite + eq-fuzz not yet run on `equiv-perf` da11a0e2; no regression test for it yet.

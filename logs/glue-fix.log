@@ -1,0 +1,16 @@
+warning: Git tree '/home/matesoos/development/hevm' is dirty
+evaluation warning: stdenv.isDarwin is deprecated, use stdenv.hostPlatform.isDarwin instead
+evaluation warning: stdenv.isLinux is deprecated, use stdenv.hostPlatform.isLinux instead
+hevm: done explore A 7.3s | paths 13 | partial 0
+hevm: done explore B 17.4s | paths 19 | partial 0
+hevm: build-pairs   0/247 | paths      0 (    0 partial) | SMT       0 done,   0 solving,   0 queued | hottest | tasks      0,   1 busy | 0:30
+hevm: build-pairs   0/247 | paths      0 (    0 partial) | SMT       0 done,   0 solving,   0 queued | hottest | tasks      0,   1 busy | 1:00
+hevm: build-pairs   0/247 | paths      0 (    0 partial) | SMT       0 done,   0 solving,   0 queued | hottest | tasks      0,   1 busy | 1:30
+hevm: build-pairs   0/247 | paths      0 (    0 partial) | SMT       0 done,   0 solving,   0 queued | hottest | tasks      0,   1 busy | 2:00
+hevm: build-pairs   0/247 | paths      0 (    0 partial) | SMT       0 done,   0 solving,   0 queued | hottest | tasks      0,   1 busy | 2:30
+hevm: build-pairs   0/247 | paths      0 (    0 partial) | SMT       0 done,   0 solving,   0 queued | hottest | tasks      0,   1 busy | 3:00
+hevm: build-pairs   0/247 | paths      0 (    0 partial) | SMT       0 done,   0 solving,   0 queued | hottest | tasks      0,   1 busy | 3:30
+hevm: build-pairs   0/247 | paths      0 (    0 partial) | SMT       0 done,   0 solving,   0 queued | hottest | tasks      0,   1 busy | 4:00
+hevm: build-pairs   0/247 | paths      0 (    0 partial) | SMT       0 done,   0 solving,   0 queued | hottest | tasks      0,   1 busy | 4:30
+hevm: build-pairs   0/247 | paths      0 (    0 partial) | SMT       0 done,   0 solving,   0 queued | hottest | tasks      0,   1 busy | 5:00
+hevm: build-pairs   0/247 | paths      0 (    0 partial) | SMT       0 done,   0 solving,   0 queued | hottest | tasks      0,   1 busy | 5:30
