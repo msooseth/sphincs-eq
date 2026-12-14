@@ -24,7 +24,7 @@ non-interface memory = independent junk G1 (Sol) / G2 (geas) from calldata)
 - 🟢 chain: `chain(d, v)` vs jump into `%inline_chain_ladder` (one lemma covers all 108 chains: same macro,
   chain index only lives in memory). chain0..15 (digit fixed, together all digits) QED, 16-28 s each
 - 🟡 path5a, path5b QED (24 s each); path18 heap-exhausted in geas exploration without hash-consing
-  (merged ITE(bit, sib, h)/ITE(bit, h, sib) duplicate h: 2^18 tree) -> rerun with hash-consing.
+  (merged `ITE(bit, sib, h)` / `ITE(bit, h, sib)` duplicate `h`: 2^18 tree) -> rerun with hash-consing.
   `pathN(h0, e, p, base)` vs `%pathN(at)`: `pathN(h0, e, p, base)` vs `%pathN(at)`; preconditions e < 2^height, base low 64
   bits 0. Concrete: agree
 
@@ -46,7 +46,7 @@ hashes, final compare.
 
 ## Risks / possible hevm work
 - Sol writes at computed address `byte(and(t,1), 0x283a..)` + `calldatacopy(sub(0x62,b),..)`: may not simplify
-  to geas's form -> rewrite to ITE, or split on the bit in the harness
+  to geas's form -> rewrite to `ITE`, or split on the bit in the harness
 - keccak input equality from different store sequences (mstore8 vs mstore, overlapping writes)
 
 ## Caveats found so far
