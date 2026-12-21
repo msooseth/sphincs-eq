@@ -9,6 +9,21 @@ We work on the PR at commit [2dc93d8](https://github.com/ethereum/lean-sphincs/c
 [geas](https://github.com/fjl/geas) at commit [b2e2b00](https://github.com/fjl/geas/commit/b2e2b00). Each step below is
 marked 🟢 done, 🟡 in progress, 🔴 to do, ⛔ blocked, or ⚪ dropped or moved.
 
+## The argument
+Full details, and what is trusted, in [PROOF.md](PROOF.md). For every calldata, both verifiers revert, or both return
+the same bytes (gas aside, keccak collision-free), because:
+1. Each stage (hash chain, FORS tree, Merkle path, digit-sum check) gives the same result on both sides
+   ([Phase 1](#phase-1-stage-lemmas)).
+2. Each Solidity stage gives the same result wherever the signature sits; geas always runs its stages on the signature
+   at the canonical offset ([Phase 4](#phase-4-write-up)).
+3. The input handling and the glue, with every stage replaced by the same stub on both sides, are equivalent on any
+   calldata ([Phase 2](#phase-2-glue), [Phase 3](#phase-3-input-handling)).
+4. Putting the real stages back in place of the stubs keeps the two sides equal.
+
+Steps 1 to 3 are checked by `hevm`; step 4 and the bounds on the signature offset that step 2 needs are argued by
+hand. Open: step 4 assumes the glue never relies on the stubs' results being injective in their inputs, which the
+real stages are not.
+
 ## Phase 0: tooling
 - 🟢 Built geas from source. Reassembling the deploy wrapper gives exactly the committed `LeanSphincs.bin`.
 - 🟢 Compiled the Solidity verifier with the official solc 0.8.33 (hash checked). The nix shell's forge quietly uses
