@@ -144,31 +144,10 @@ Logs of every run: [`logs/`](logs/) (`RUN.log` console, `RUN.jsonl` progress).
   equivalence ignores gas.
 
 ## Log
-- A feared problem didn't happen. Solidity orders Merkle nodes by writing to a computed address
-  (`mstore(byte(and(t,1), 0x283a..), h)`), and builds hash inputs with different stores than geas (`mstore8` vs
-  `mstore`, overlapping writes). `hevm` didn't fail to simplify these; it forked 1024 ways per FORS tree, because of
-  `--max-mem-arg-split` (default 8). With that set to 0 the writes stay symbolic and the solver proves them equal to
-  geas's merged `ITE` form. An `hevm` rewrite of such writes into an `ITE` of buffers would be an optional speedup.
-- Fixing the digit (chain0 to chain15) splits the chain lemma into 16 runs of one path each; together they cover every
-  digit.
-- `chain` with all digits at once timed out on main: 272 pairs (16 Solidity × 17 geas paths), most with clashing digit
-  conditions, each paying for the full query. That led to the path-condition pre-check on `equiv-perf`.
-- The glue proof's first queries were far larger than they needed to be, and bitwuzla ran out of memory on them
-  within seconds. Taking one apart section by section found three causes in `hevm`'s assumptions, none specific to
-  this proof: that every two hashes are at least 256 apart, stated for every pair although only storage slots need it;
-  that calldata past its end reads as zero, a 256-bit comparison per byte read; and hash injectivity, stated for every
-  pair of hashes. All three are now cheap (see [had-to-do.md](had-to-do.md)), which left the digit-sum check as the
-  real difficulty.
-- After the digit-sum stub, the glue's hard queries were still hard because the two sides build the same hash
-  inputs with different writes: hevm saw two hashes where there was one, and the solver had to prove their inputs
-  equal, hash by hash, about 120 deep. hevm now rewrites each hash input to one form per content (bytes, bit fields,
-  bits known to be zero), so the two sides' hashes become the same term.
-- Phase 3 had one hard pair: the Solidity side's memory starts with solc's free-memory pointer, which the stub then
-  overwrites, so the two hash inputs were equal only after the overwrite. hevm now drops overwritten bytes of a
-  constant buffer, and Phase 3 takes 2 s.
-- The glue on any calldata first left 59 of 131 pairs undecided, each running bitwuzla out of memory. The causes:
-  hevm wrapped each signature offset in an overflow guard that the path conditions already rule out, and repeated it
-  in every byte read; the Solidity side read part of the digest as a word while geas read it byte by byte; stub junk
-  showed through bytes of the hash input that come from the other half of a word; and hevm's quick check that two
-  paths can both be taken took minutes on a model of 101 hashes. hevm now simplifies all four away, and the glue on
-  any calldata is QED in 16 minutes.
+What `hevm` needed is in [had-to-do.md](had-to-do.md).
+- FORS trees forked 1024 ways on Solidity's computed-address writes; `--max-mem-arg-split 0` keeps them symbolic.
+- `chain` with all digits at once timed out, so it is split per digit (chain0 to chain15).
+- The glue's queries ran out of memory on oversized keccak and calldata assumptions, then on hash inputs the two sides
+  build differently; `hevm` now states the assumptions compactly and gives equal hash inputs one form.
+- Glue on any calldata: overflow guards on the signature offset, word versus byte reads of the digest and stub junk
+  left 59 of 131 pairs undecided; `hevm` now simplifies these away.
