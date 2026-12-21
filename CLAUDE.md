@@ -37,9 +37,10 @@
   `./geas-only.sh CODEFILE TAG` (`HEVM=` to pick the binary) explores one program alone.
 
 ## Next (2026-12-21)
-- Phase 3: input handling with the whole verifier stubbed (one hash of P, root, m0, m1, signature), on fully
-  symbolic calldata: selector, short calldata, callvalue, non-canonical and overflowing signature offsets, wrong
-  length; geas's self-call with rebuilt calldata.
+- Phase 3 stubbed (`gen3.py`, harness/inputs) is QED: `RTS="-M6g -N6" SOLVERS=6 SMTMEM=3000 taskset -c 0-11 ./ab.sh
+  inputs TAG --max-mem-arg-split 0`. Left: the Solidity core at any signature offset, i.e. gluepre on fully symbolic
+  calldata (no `--sig`), plus padsol/padgeas the same way.
+- Now allowed: 12 cores, up to 25 GB.
 - glue runs: `RTS="-M7g -N3" SOLVERS=2 SMTMEM=4000 T=10800 taskset -c 0-4 ./ab.sh gluepre TAG --max-mem-arg-split 0
   --smt-timeout 1200 --sig "verify(bytes32,bytes32,bytes32,bytes32,bytes memory)" --max-dyn-size 8192`; padsol and
   padgeas the same with `A=harness/glue.sol.txt B=harness/gluepre.sol.txt` (geas likewise)

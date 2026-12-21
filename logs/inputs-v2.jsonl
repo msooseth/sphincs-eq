@@ -1,0 +1,191 @@
+{"ev":"start","t":6.19099591858685e-6,"thread":"ThreadId 9"}
+{"ev":"phase-start","phase":"explore A","program":"A","t":7.0418999530375e-4,"thread":"ThreadId 9"}
+{"addr":"SymAddr \"entrypoint\"","branches":2,"ev":"fork","pc":12,"t":1.7595989993424155e-3,"thread":"ThreadId 15"}
+{"ev":"path-end","leaf":"failure","reason":"Revert (ConcreteBuf \"\")","t":1.9346269982634112e-3,"thread":"ThreadId 15"}
+{"addr":"SymAddr \"entrypoint\"","branches":2,"ev":"fork","pc":30,"t":3.2059709992608987e-3,"thread":"ThreadId 16"}
+{"ev":"path-end","leaf":"failure","reason":"Revert (ConcreteBuf \"\")","t":3.2632779984851368e-3,"thread":"ThreadId 16"}
+{"addr":"SymAddr \"entrypoint\"","branches":2,"ev":"fork","pc":38,"t":4.379922000225633e-3,"thread":"ThreadId 18"}
+{"ev":"path-end","leaf":"failure","reason":"Revert (ConcreteBuf \"\")","t":5.611330998362973e-3,"thread":"ThreadId 20"}
+{"addr":"SymAddr \"entrypoint\"","branches":2,"ev":"fork","pc":79,"t":6.059130995708983e-3,"thread":"ThreadId 18"}
+{"ev":"path-end","leaf":"failure","reason":"Revert (ConcreteBuf \"\")","t":6.217236994416453e-3,"thread":"ThreadId 22"}
+{"addr":"SymAddr \"entrypoint\"","branches":2,"ev":"fork","pc":108,"t":7.941840995044913e-3,"thread":"ThreadId 18"}
+{"ev":"path-end","leaf":"failure","reason":"Revert (ConcreteBuf \"\")","t":8.000680994882714e-3,"thread":"ThreadId 24"}
+{"addr":"SymAddr \"entrypoint\"","branches":2,"ev":"fork","pc":118,"t":9.780948996194638e-3,"thread":"ThreadId 18"}
+{"ev":"path-end","leaf":"failure","reason":"Revert (ConcreteBuf \"\")","t":9.999308000260498e-3,"thread":"ThreadId 26"}
+{"addr":"SymAddr \"entrypoint\"","branches":2,"ev":"fork","pc":138,"t":1.2141924999014009e-2,"thread":"ThreadId 18"}
+{"ev":"path-end","leaf":"failure","reason":"Revert (ConcreteBuf \"\")","t":1.222254599997541e-2,"thread":"ThreadId 28"}
+{"addr":"SymAddr \"entrypoint\"","branches":2,"ev":"fork","pc":149,"t":1.4540773001499474e-2,"thread":"ThreadId 18"}
+{"ev":"path-end","leaf":"failure","reason":"Revert (ConcreteBuf \"\")","t":1.4600825998059008e-2,"thread":"ThreadId 30"}
+{"addr":"SymAddr \"entrypoint\"","branches":2,"ev":"fork","pc":169,"t":1.7110921995481476e-2,"thread":"ThreadId 18"}
+{"ev":"path-end","leaf":"success","t":1.718055200035451e-2,"thread":"ThreadId 32"}
+{"ev":"path-end","leaf":"success","t":1.7262625995499548e-2,"thread":"ThreadId 18"}
+{"ev":"summary","locations":[{"addr":"SymAddr \"entrypoint\"","forks":1,"pc":12,"queries":0,"solveSecs":0},{"addr":"SymAddr \"entrypoint\"","forks":1,"pc":30,"queries":0,"solveSecs":0},{"addr":"SymAddr \"entrypoint\"","forks":1,"pc":38,"queries":0,"solveSecs":0},{"addr":"SymAddr \"entrypoint\"","forks":1,"pc":79,"queries":0,"solveSecs":0},{"addr":"SymAddr \"entrypoint\"","forks":1,"pc":108,"queries":0,"solveSecs":0},{"addr":"SymAddr \"entrypoint\"","forks":1,"pc":118,"queries":0,"solveSecs":0},{"addr":"SymAddr \"entrypoint\"","forks":1,"pc":138,"queries":0,"solveSecs":0},{"addr":"SymAddr \"entrypoint\"","forks":1,"pc":149,"queries":0,"solveSecs":0},{"addr":"SymAddr \"entrypoint\"","forks":1,"pc":169,"queries":0,"solveSecs":0}],"queries":[],"t":1.7425230995286256e-2,"thread":"ThreadId 9"}
+{"ev":"phase-end","partial":0,"paths":10,"phase":"explore A","program":"A","secs":1.6681996996339876e-2,"t":1.758098299615085e-2,"thread":"ThreadId 9"}
+{"ev":"phase-start","phase":"explore B","program":"B","t":1.7830621000030078e-2,"thread":"ThreadId 9"}
+{"addr":"SymAddr \"entrypoint\"","branches":2,"ev":"fork","pc":4,"t":1.8203029998403508e-2,"thread":"ThreadId 37"}
+{"addr":"SymAddr \"entrypoint\"","branches":2,"ev":"fork","pc":14,"t":1.9222821996663697e-2,"thread":"ThreadId 37"}
+{"addr":"SymAddr \"entrypoint\"","branches":2,"ev":"fork","pc":29,"t":2.0486169996729586e-2,"thread":"ThreadId 37"}
+{"ev":"path-end","leaf":"failure","reason":"Revert (ConcreteBuf \"\")","t":2.182843699847581e-2,"thread":"ThreadId 40"}
+{"ev":"path-end","leaf":"failure","reason":"Revert (ConcreteBuf \"\")","t":2.1852721998584457e-2,"thread":"ThreadId 38"}
+{"addr":"SymAddr \"entrypoint\"","branches":2,"ev":"fork","pc":40,"t":2.1904168999753892e-2,"thread":"ThreadId 37"}
+{"addr":"SymAddr \"entrypoint\"","branches":2,"ev":"fork","pc":13972,"t":2.355518400145229e-2,"thread":"ThreadId 39"}
+{"ev":"path-end","leaf":"failure","reason":"Revert (ConcreteBuf \"\")","t":2.3818166999262758e-2,"thread":"ThreadId 44"}
+{"addr":"SymAddr \"entrypoint\"","branches":2,"ev":"fork","pc":13947,"t":2.5297290994785726e-2,"thread":"ThreadId 43"}
+{"ev":"path-end","leaf":"failure","reason":"Revert (ConcreteBuf \"\")","t":2.5461368000833318e-2,"thread":"ThreadId 46"}
+{"addr":"SymAddr \"entrypoint\"","branches":2,"ev":"fork","pc":49,"t":2.6665195997338742e-2,"thread":"ThreadId 37"}
+{"ev":"path-end","leaf":"failure","reason":"Revert (ConcreteBuf \"\")","t":2.679611100029433e-2,"thread":"ThreadId 48"}
+{"addr":"SymAddr \"entrypoint\"","branches":2,"ev":"fork","pc":13987,"t":2.696103999915067e-2,"thread":"ThreadId 39"}
+{"ev":"path-end","leaf":"success","t":2.6999602996511385e-2,"thread":"ThreadId 37"}
+{"ev":"path-end","leaf":"failure","reason":"Revert (ConcreteBuf \"\")","t":2.7093097996839788e-2,"thread":"ThreadId 50"}
+{"addr":"SymAddr \"entrypoint\"","branches":2,"ev":"fork","pc":13959,"t":2.8333322996331844e-2,"thread":"ThreadId 43"}
+{"ev":"path-end","leaf":"failure","reason":"Revert (ConcreteBuf \"\")","t":2.8437247994588688e-2,"thread":"ThreadId 53"}
+{"ev":"path-end","leaf":"success","t":2.8438830995582975e-2,"thread":"ThreadId 43"}
+{"addr":"SymAddr \"entrypoint\"","branches":2,"ev":"fork","pc":14000,"t":2.9204025995568372e-2,"thread":"ThreadId 39"}
+{"ev":"path-end","leaf":"failure","reason":"Revert (ConcreteBuf \"\")","t":2.929284199490212e-2,"thread":"ThreadId 56"}
+{"addr":"SymAddr \"entrypoint\"","branches":2,"ev":"fork","pc":14018,"t":3.108172599604586e-2,"thread":"ThreadId 39"}
+{"ev":"path-end","leaf":"failure","reason":"Revert (ConcreteBuf \"\")","t":3.151285499916412e-2,"thread":"ThreadId 58"}
+{"addr":"SymAddr \"entrypoint\"","branches":2,"ev":"fork","pc":14027,"t":3.3183346000441816e-2,"thread":"ThreadId 39"}
+{"ev":"path-end","leaf":"success","t":3.357704499649117e-2,"thread":"ThreadId 60"}
+{"ev":"path-end","leaf":"success","t":3.3854584995424375e-2,"thread":"ThreadId 39"}
+{"ev":"summary","locations":[{"addr":"SymAddr \"entrypoint\"","forks":1,"pc":4,"queries":0,"solveSecs":0},{"addr":"SymAddr \"entrypoint\"","forks":1,"pc":14,"queries":0,"solveSecs":0},{"addr":"SymAddr \"entrypoint\"","forks":1,"pc":29,"queries":0,"solveSecs":0},{"addr":"SymAddr \"entrypoint\"","forks":1,"pc":40,"queries":0,"solveSecs":0},{"addr":"SymAddr \"entrypoint\"","forks":1,"pc":49,"queries":0,"solveSecs":0},{"addr":"SymAddr \"entrypoint\"","forks":1,"pc":13947,"queries":0,"solveSecs":0},{"addr":"SymAddr \"entrypoint\"","forks":1,"pc":13959,"queries":0,"solveSecs":0},{"addr":"SymAddr \"entrypoint\"","forks":1,"pc":13972,"queries":0,"solveSecs":0},{"addr":"SymAddr \"entrypoint\"","forks":1,"pc":13987,"queries":0,"solveSecs":0},{"addr":"SymAddr \"entrypoint\"","forks":1,"pc":14000,"queries":0,"solveSecs":0}],"queries":[],"t":3.402972299954854e-2,"thread":"ThreadId 9"}
+{"ev":"phase-end","partial":0,"paths":13,"phase":"explore B","program":"B","secs":1.6188112000236288e-2,"t":3.415941699495306e-2,"thread":"ThreadId 9"}
+{"ev":"phase-start","pairs":130,"phase":"build-pairs","t":3.4372185000393074e-2,"thread":"ThreadId 9"}
+{"ev":"phase-end","pairs":130,"phase":"build-pairs","secs":2.8372777000186034e-2,"t":6.274586499785073e-2,"thread":"ThreadId 9","toCheck":63}
+{"ev":"phase-start","pairs":63,"phase":"check-pairs","t":6.287957499444019e-2,"thread":"ThreadId 9"}
+{"ev":"query-start","kind":"sat","of":63,"pair":0,"phase":"check-pairs","props":1,"query":0,"t":6.63518449946423e-2,"thread":"ThreadId 63"}
+{"ev":"query-start","kind":"sat","of":63,"pair":2,"phase":"check-pairs","props":1,"query":1,"t":7.001558499905514e-2,"thread":"ThreadId 65"}
+{"ev":"query-start","kind":"sat","of":63,"pair":5,"phase":"check-pairs","props":1,"query":2,"t":7.391932400059886e-2,"thread":"ThreadId 68"}
+{"ev":"query-start","kind":"sat","of":63,"pair":3,"phase":"check-pairs","props":1,"query":3,"t":7.41519299990614e-2,"thread":"ThreadId 66"}
+{"ev":"query-start","kind":"sat","of":63,"pair":7,"phase":"check-pairs","props":1,"query":4,"t":7.616489399515558e-2,"thread":"ThreadId 70"}
+{"ev":"query-start","kind":"sat","of":63,"pair":4,"phase":"check-pairs","props":1,"query":5,"t":7.681934099673526e-2,"thread":"ThreadId 67"}
+{"ev":"query-start","kind":"sat","of":63,"pair":6,"phase":"check-pairs","props":1,"query":6,"t":7.98564360011369e-2,"thread":"ThreadId 69"}
+{"ev":"query-start","kind":"sat","of":63,"pair":9,"phase":"check-pairs","props":1,"query":7,"t":7.987225499527995e-2,"thread":"ThreadId 72"}
+{"ev":"query-start","kind":"sat","of":63,"pair":1,"phase":"check-pairs","props":1,"query":8,"t":8.031482499791309e-2,"thread":"ThreadId 64"}
+{"ev":"query-start","kind":"sat","of":63,"pair":10,"phase":"check-pairs","props":1,"query":9,"t":8.041410100122448e-2,"thread":"ThreadId 73"}
+{"ev":"query-start","kind":"sat","of":63,"pair":11,"phase":"check-pairs","props":1,"query":10,"t":8.043823600019095e-2,"thread":"ThreadId 74"}
+{"ev":"query-start","kind":"sat","of":63,"pair":12,"phase":"check-pairs","props":1,"query":11,"t":8.120858099573525e-2,"thread":"ThreadId 75"}
+{"ev":"query-end","kind":"sat","query":0,"result":"sat (PhasePlain)","secs":1.643981400411576e-2,"solveSecs":1.638007200381253e-2,"t":8.279272099753143e-2,"thread":"ThreadId 63","waitSecs":5.974200030323118e-5}
+{"ev":"query-start","kind":"sat","of":63,"pair":13,"phase":"check-pairs","props":1,"query":12,"t":8.414614899811568e-2,"thread":"ThreadId 76"}
+{"ev":"query-end","kind":"sat","query":2,"result":"sat (PhasePlain)","secs":1.5962457997375168e-2,"solveSecs":1.5867549998802133e-2,"t":8.988716200110503e-2,"thread":"ThreadId 68","waitSecs":9.4907998573035e-5}
+{"ev":"query-start","kind":"sat","of":63,"pair":14,"phase":"check-pairs","props":1,"query":13,"t":9.192622599948663e-2,"thread":"ThreadId 77"}
+{"ev":"query-end","kind":"sat","query":1,"result":"sat (PhasePlain)","secs":2.239583100163145e-2,"solveSecs":2.23501349973958e-2,"t":9.241424100036966e-2,"thread":"ThreadId 65","waitSecs":4.5696004235651344e-5}
+{"ev":"query-start","kind":"sat","of":63,"pair":15,"phase":"check-pairs","props":1,"query":14,"t":9.521418999793241e-2,"thread":"ThreadId 78"}
+{"ev":"query-end","kind":"sat","query":4,"result":"sat (PhasePlain)","secs":2.369763200113084e-2,"solveSecs":2.361309299885761e-2,"t":9.986759499588516e-2,"thread":"ThreadId 70","waitSecs":8.453900227323174e-5}
+{"ev":"query-start","kind":"sat","of":63,"pair":16,"phase":"check-pairs","props":1,"query":15,"t":0.10196269299922278,"thread":"ThreadId 79"}
+{"ev":"query-end","kind":"sat","query":3,"result":"unsat (PhasePlain)","secs":3.03910519942292e-2,"solveSecs":3.015705299912952e-2,"t":0.10454617699724622,"thread":"ThreadId 66","waitSecs":2.3399899509968236e-4}
+{"ev":"query-end","kind":"sat","query":7,"result":"sat (PhasePlain)","secs":2.598981000483036e-2,"solveSecs":1.5981274002115242e-2,"t":0.10586385799979325,"thread":"ThreadId 72","waitSecs":1.0008536002715118e-2}
+{"ev":"query-end","kind":"sat","query":5,"result":"unsat (PhasePlain)","secs":2.932689600129379e-2,"solveSecs":2.8714467996906023e-2,"t":0.10615061599673936,"thread":"ThreadId 67","waitSecs":6.124280043877661e-4}
+{"ev":"query-start","kind":"sat","of":63,"pair":17,"phase":"check-pairs","props":1,"query":16,"t":0.10770526000123937,"thread":"ThreadId 80"}
+{"ev":"query-end","kind":"sat","query":6,"result":"sat (PhasePlain)","secs":2.801636899675941e-2,"solveSecs":2.502520999405533e-2,"t":0.10787528899527388,"thread":"ThreadId 69","waitSecs":2.99115900270408e-3}
+{"ev":"query-start","kind":"sat","of":63,"pair":19,"phase":"check-pairs","props":1,"query":17,"t":0.10845593799604103,"thread":"ThreadId 82"}
+{"ev":"query-start","kind":"sat","of":63,"pair":18,"phase":"check-pairs","props":1,"query":18,"t":0.10884282299957704,"thread":"ThreadId 81"}
+{"ev":"query-start","kind":"sat","of":63,"pair":20,"phase":"check-pairs","props":1,"query":19,"t":0.10964913499628892,"thread":"ThreadId 83"}
+{"ev":"query-end","kind":"sat","query":9,"result":"sat (PhasePlain)","secs":3.878190400428139e-2,"solveSecs":2.6785911999468226e-2,"t":0.11920265699882293,"thread":"ThreadId 73","waitSecs":1.199599200481316e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":21,"phase":"check-pairs","props":1,"query":20,"t":0.12135385000146925,"thread":"ThreadId 84"}
+{"ev":"query-end","kind":"sat","query":13,"result":"unsat (PhasePlain)","secs":3.539173700119136e-2,"solveSecs":1.940437199664302e-2,"t":0.12732611799583538,"thread":"ThreadId 77","waitSecs":1.5987365004548337e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":22,"phase":"check-pairs","props":1,"query":21,"t":0.12991709599737078,"thread":"ThreadId 85"}
+{"ev":"query-end","kind":"sat","query":10,"result":"unsat (PhasePlain)","secs":5.253149299824145e-2,"solveSecs":3.310716399573721e-2,"t":0.13297445799980778,"thread":"ThreadId 74","waitSecs":1.9424329002504237e-2}
+{"ev":"query-end","kind":"sat","query":8,"result":"unsat (PhasePlain)","secs":5.296406400157139e-2,"solveSecs":2.872982600092655e-2,"t":0.13327891899825772,"thread":"ThreadId 64","waitSecs":2.4234238000644837e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":23,"phase":"check-pairs","props":1,"query":22,"t":0.13711399999738205,"thread":"ThreadId 86"}
+{"ev":"query-start","kind":"sat","of":63,"pair":24,"phase":"check-pairs","props":1,"query":23,"t":0.1374782229977427,"thread":"ThreadId 87"}
+{"ev":"query-end","kind":"sat","query":12,"result":"unsat (PhasePlain)","secs":5.543115900218254e-2,"solveSecs":3.343663099803962e-2,"t":0.1395802439947147,"thread":"ThreadId 76","waitSecs":2.199452800414292e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":25,"phase":"check-pairs","props":1,"query":24,"t":0.14060802099993452,"thread":"ThreadId 88"}
+{"ev":"query-end","kind":"sat","query":11,"result":"unsat (PhasePlain)","secs":6.0225968998565804e-2,"solveSecs":3.5716334998141974e-2,"t":0.14143611300096381,"thread":"ThreadId 75","waitSecs":2.450963400042383e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":8,"phase":"check-pairs","props":1,"query":25,"t":0.1423458489953191,"thread":"ThreadId 71"}
+{"ev":"query-end","kind":"sat","query":15,"result":"unsat (PhasePlain)","secs":4.7154672000033315e-2,"solveSecs":2.1802037001179997e-2,"t":0.14912117199855857,"thread":"ThreadId 79","waitSecs":2.535263499885332e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":26,"phase":"check-pairs","props":1,"query":26,"t":0.15090779199817916,"thread":"ThreadId 89"}
+{"ev":"query-end","kind":"sat","query":16,"result":"sat (PhasePlain)","secs":5.07930439998745e-2,"solveSecs":2.5570332996721845e-2,"t":0.1585015899981954,"thread":"ThreadId 80","waitSecs":2.5222711003152654e-2}
+{"ev":"query-end","kind":"sat","query":17,"result":"unsat (PhasePlain)","secs":5.1316735000000335e-2,"solveSecs":2.6506657995923888e-2,"t":0.159774956999172,"thread":"ThreadId 82","waitSecs":2.4810077004076447e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":27,"phase":"check-pairs","props":1,"query":27,"t":0.16077841899823397,"thread":"ThreadId 90"}
+{"ev":"query-start","kind":"sat","of":63,"pair":28,"phase":"check-pairs","props":1,"query":28,"t":0.16164530399692012,"thread":"ThreadId 91"}
+{"ev":"query-end","kind":"sat","query":14,"result":"unsat (PhaseAbstract)","secs":7.732596999994712e-2,"solveSecs":5.334553900320316e-2,"t":0.172543777996907,"thread":"ThreadId 78","waitSecs":2.3980430996743962e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":29,"phase":"check-pairs","props":1,"query":29,"t":0.17461374899721704,"thread":"ThreadId 92"}
+{"ev":"query-end","kind":"sat","query":19,"result":"sat (PhasePlain)","secs":6.583602799946675e-2,"solveSecs":3.3175391996337567e-2,"t":0.17548777799675008,"thread":"ThreadId 83","waitSecs":3.2660636003129184e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":30,"phase":"check-pairs","props":1,"query":30,"t":0.17722445399704156,"thread":"ThreadId 93"}
+{"ev":"query-end","kind":"sat","query":22,"result":"sat (PhasePlain)","secs":4.638674199668458e-2,"solveSecs":2.3732686997391284e-2,"t":0.18350566099979915,"thread":"ThreadId 86","waitSecs":2.2654054999293294e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":31,"phase":"check-pairs","props":1,"query":31,"t":0.18521825200150488,"thread":"ThreadId 94"}
+{"ev":"query-end","kind":"sat","query":20,"result":"unsat (PhasePlain)","secs":6.616013599705184e-2,"solveSecs":3.8401429999794345e-2,"t":0.1875161499992828,"thread":"ThreadId 84","waitSecs":2.7758705997257493e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":32,"phase":"check-pairs","props":1,"query":32,"t":0.18871003900130745,"thread":"ThreadId 95"}
+{"ev":"query-end","kind":"sat","query":18,"result":"unsat (PhaseAbstract)","secs":8.21427720002248e-2,"solveSecs":5.14112929959083e-2,"t":0.1909887509973487,"thread":"ThreadId 81","waitSecs":3.0731479004316498e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":33,"phase":"check-pairs","props":1,"query":33,"t":0.19237181399512338,"thread":"ThreadId 96"}
+{"ev":"query-end","kind":"sat","query":21,"result":"unsat (PhasePlain)","secs":6.249973300145939e-2,"solveSecs":3.3917972999915946e-2,"t":0.19241526599944336,"thread":"ThreadId 85","waitSecs":2.8581760001543444e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":34,"phase":"check-pairs","props":1,"query":34,"t":0.19434814999840455,"thread":"ThreadId 97"}
+{"ev":"query-end","kind":"sat","query":25,"result":"sat (PhasePlain)","secs":6.74672669993015e-2,"solveSecs":2.6315110000723507e-2,"t":0.20981850599491736,"thread":"ThreadId 71","waitSecs":4.115215699857799e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":35,"phase":"check-pairs","props":1,"query":35,"t":0.21140688399464125,"thread":"ThreadId 98"}
+{"ev":"query-end","kind":"sat","query":24,"result":"unsat (PhaseAbstract)","secs":7.457617500040215e-2,"solveSecs":3.969897299975855e-2,"t":0.21518646999902558,"thread":"ThreadId 88","waitSecs":3.487720200064359e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":36,"phase":"check-pairs","props":1,"query":36,"t":0.2161207219978678,"thread":"ThreadId 99"}
+{"ev":"query-end","kind":"sat","query":26,"result":"unsat (PhasePlain)","secs":7.715982999798143e-2,"solveSecs":4.055621999577852e-2,"t":0.22807034699508222,"thread":"ThreadId 89","waitSecs":3.660361000220291e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":37,"phase":"check-pairs","props":1,"query":37,"t":0.23069198199664243,"thread":"ThreadId 100"}
+{"ev":"query-end","kind":"sat","query":27,"result":"sat (PhasePlain)","secs":7.906808699772228e-2,"solveSecs":4.8863545001950115e-2,"t":0.23985159600124462,"thread":"ThreadId 90","waitSecs":3.020454199577216e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":38,"phase":"check-pairs","props":8,"query":38,"t":0.24159258999861777,"thread":"ThreadId 101"}
+{"ev":"query-end","kind":"sat","query":28,"result":"unsat (PhaseAbstract)","secs":9.464964200014947e-2,"solveSecs":6.388357800460653e-2,"t":0.25629810199461645,"thread":"ThreadId 91","waitSecs":3.0766063995542936e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":39,"phase":"check-pairs","props":9,"query":39,"t":0.25783459300146205,"thread":"ThreadId 102"}
+{"ev":"query-end","kind":"sat","query":23,"result":"unsat (PhaseAbstract)","secs":0.12095637399761472,"solveSecs":8.589513699553208e-2,"t":0.25843749300111085,"thread":"ThreadId 87","waitSecs":3.5061237002082635e-2}
+{"ev":"query-end","kind":"sat","query":31,"result":"unsat (PhasePlain)","secs":7.439472500118427e-2,"solveSecs":3.154540599643951e-2,"t":0.25961551199725363,"thread":"ThreadId 94","waitSecs":4.284931900474476e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":40,"phase":"check-pairs","props":9,"query":40,"t":0.25983720699878177,"thread":"ThreadId 103"}
+{"ev":"query-start","kind":"sat","of":63,"pair":41,"phase":"check-pairs","props":10,"query":41,"t":0.2617070429987507,"thread":"ThreadId 104"}
+{"ev":"query-end","kind":"sat","query":30,"result":"unsat (PhaseAbstract)","secs":8.695751000050223e-2,"solveSecs":4.900059300416615e-2,"t":0.2641836569964653,"thread":"ThreadId 93","waitSecs":3.7956916996336076e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":42,"phase":"check-pairs","props":10,"query":42,"t":0.26591950199508574,"thread":"ThreadId 105"}
+{"ev":"query-end","kind":"sat","query":32,"result":"sat (PhasePlain)","secs":9.03418439993402e-2,"solveSecs":3.9206710003782064e-2,"t":0.27905757400003495,"thread":"ThreadId 95","waitSecs":5.1135133995558135e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":43,"phase":"check-pairs","props":10,"query":43,"t":0.28059027799463365,"thread":"ThreadId 106"}
+{"ev":"query-end","kind":"sat","query":29,"result":"sat (PhaseRefined)","secs":0.11411603000306059,"solveSecs":7.891762600047514e-2,"t":0.28873480900074355,"thread":"ThreadId 92","waitSecs":3.519840400258545e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":44,"phase":"check-pairs","props":10,"query":44,"t":0.2906500289973337,"thread":"ThreadId 107"}
+{"ev":"query-end","kind":"sat","query":33,"result":"sat (PhasePlain)","secs":0.10515875599958235,"solveSecs":4.1240231999836396e-2,"t":0.2975349779953831,"thread":"ThreadId 96","waitSecs":6.391852399974596e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":45,"phase":"check-pairs","props":11,"query":45,"t":0.29973221799446037,"thread":"ThreadId 108"}
+{"ev":"query-end","kind":"sat","query":36,"result":"sat (PhasePlain)","secs":0.1053687700041337,"solveSecs":5.730773800314637e-2,"t":0.32149474100151565,"thread":"ThreadId 99","waitSecs":4.8061032000987325e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":46,"phase":"check-pairs","props":11,"query":46,"t":0.32355746899702353,"thread":"ThreadId 109"}
+{"ev":"query-end","kind":"sat","query":34,"result":"unsat (PhaseAbstract)","secs":0.12984164400404552,"solveSecs":6.575358400004916e-2,"t":0.3241912269950262,"thread":"ThreadId 97","waitSecs":6.408806000399636e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":47,"phase":"check-pairs","props":11,"query":47,"t":0.325597283001116,"thread":"ThreadId 110"}
+{"ev":"query-end","kind":"sat","query":38,"result":"unsat (PhasePlain)","secs":8.81660049999482e-2,"solveSecs":4.10315310000442e-2,"t":0.3297623729959014,"thread":"ThreadId 101","waitSecs":4.7134473999904e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":48,"phase":"check-pairs","props":11,"query":48,"t":0.3316588980014785,"thread":"ThreadId 111"}
+{"ev":"query-end","kind":"sat","query":39,"result":"unsat (PhasePlain)","secs":7.974431500042556e-2,"solveSecs":4.0052385003946256e-2,"t":0.33758449900051346,"thread":"ThreadId 102","waitSecs":3.96919299964793e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":49,"phase":"check-pairs","props":11,"query":49,"t":0.33951155199611094,"thread":"ThreadId 112"}
+{"ev":"query-end","kind":"sat","query":37,"result":"sat (PhaseRefined)","secs":0.11152789799962193,"solveSecs":6.316661399614532e-2,"t":0.34222074099670863,"thread":"ThreadId 100","waitSecs":4.836128400347661e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":50,"phase":"check-pairs","props":12,"query":50,"t":0.3444023609990836,"thread":"ThreadId 113"}
+{"ev":"query-end","kind":"sat","query":35,"result":"sat (PhaseRefined)","secs":0.13933063599688467,"solveSecs":9.114351799507858e-2,"t":0.35073985399503727,"thread":"ThreadId 98","waitSecs":4.8187118001806084e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":51,"phase":"check-pairs","props":12,"query":51,"t":0.35285727399605094,"thread":"ThreadId 114"}
+{"ev":"query-end","kind":"sat","query":40,"result":"unsat (PhasePlain)","secs":0.10195777400076622,"solveSecs":4.0319275998626836e-2,"t":0.36179840799741214,"thread":"ThreadId 103","waitSecs":6.1638498002139386e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":52,"phase":"check-pairs","props":12,"query":52,"t":0.36358195199863985,"thread":"ThreadId 115"}
+{"ev":"query-end","kind":"sat","query":43,"result":"unsat (PhasePlain)","secs":9.4628962004208e-2,"solveSecs":3.7637797999195755e-2,"t":0.3752210339953308,"thread":"ThreadId 106","waitSecs":5.699116400501225e-2}
+{"ev":"query-end","kind":"sat","query":42,"result":"unsat (PhaseAbstract)","secs":0.10978821499884361,"solveSecs":4.5954690998769365e-2,"t":0.37571138399653137,"thread":"ThreadId 105","waitSecs":6.383352400007425e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":54,"phase":"check-pairs","props":12,"query":53,"t":0.3777976249984931,"thread":"ThreadId 117"}
+{"ev":"query-start","kind":"sat","of":63,"pair":53,"phase":"check-pairs","props":12,"query":54,"t":0.3785316020002938,"thread":"ThreadId 116"}
+{"ev":"query-end","kind":"sat","query":41,"result":"unsat (PhaseAbstract)","secs":0.11710337100521429,"solveSecs":5.4620300004899036e-2,"t":0.3788121479956317,"thread":"ThreadId 104","waitSecs":6.248307100031525e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":55,"phase":"check-pairs","props":12,"query":55,"t":0.38045349499589065,"thread":"ThreadId 118"}
+{"ev":"query-end","kind":"sat","query":44,"result":"sat (PhasePlain)","secs":9.195610199822113e-2,"solveSecs":4.039051000290783e-2,"t":0.3826070930008427,"thread":"ThreadId 107","waitSecs":5.15655919953133e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":44,"phase":"check-pairs","props":10,"query":56,"t":0.3927404119967832,"thread":"ThreadId 107"}
+{"ev":"query-end","kind":"sat","query":45,"result":"unsat (PhaseAbstract)","secs":0.10023056600039126,"solveSecs":4.9235662998398766e-2,"t":0.3999651679987437,"thread":"ThreadId 108","waitSecs":5.09949030019925e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":56,"phase":"check-pairs","props":13,"query":57,"t":0.403317614000116,"thread":"ThreadId 119"}
+{"ev":"query-end","kind":"sat","query":47,"result":"unsat (PhasePlain)","secs":8.039293199544773e-2,"solveSecs":3.0774460996326525e-2,"t":0.40599367099639494,"thread":"ThreadId 110","waitSecs":4.96184709991212e-2}
+{"ev":"query-end","kind":"sat","query":46,"result":"unsat (PhaseAbstract)","secs":8.850101300049573e-2,"solveSecs":5.0261896998563316e-2,"t":0.4120600749956793,"thread":"ThreadId 109","waitSecs":3.8239116001932416e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":57,"phase":"check-pairs","props":13,"query":58,"t":0.4126414450001903,"thread":"ThreadId 120"}
+{"ev":"query-start","kind":"sat","of":63,"pair":58,"phase":"check-pairs","props":13,"query":59,"t":0.4137973129982129,"thread":"ThreadId 121"}
+{"ev":"query-end","kind":"sat","query":48,"result":"unsat (PhasePlain)","secs":8.784891099639935e-2,"solveSecs":4.3806543995742686e-2,"t":0.419510593994346,"thread":"ThreadId 111","waitSecs":4.404236700065667e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":59,"phase":"check-pairs","props":13,"query":60,"t":0.4208762749985908,"thread":"ThreadId 122"}
+{"ev":"query-end","kind":"sat","query":49,"result":"unsat (PhaseAbstract)","secs":8.904236800299259e-2,"solveSecs":4.974484800186474e-2,"t":0.42855577299633296,"thread":"ThreadId 112","waitSecs":3.929752000112785e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":60,"phase":"check-pairs","props":14,"query":61,"t":0.4300082970003132,"thread":"ThreadId 123"}
+{"ev":"query-end","kind":"sat","query":50,"result":"unsat (PhaseAbstract)","secs":0.11781511500157649,"solveSecs":7.961271800013492e-2,"t":0.4622207430002163,"thread":"ThreadId 113","waitSecs":3.820239700144157e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":61,"phase":"check-pairs","props":14,"query":62,"t":0.46471026099607116,"thread":"ThreadId 124"}
+{"ev":"query-end","kind":"sat","query":52,"result":"unsat (PhasePlain)","secs":0.1012532330059912,"solveSecs":5.883975000324426e-2,"t":0.4648348039991106,"thread":"ThreadId 115","waitSecs":4.241348300274694e-2}
+{"ev":"query-start","kind":"sat","of":63,"pair":62,"phase":"check-pairs","props":14,"query":63,"t":0.46682707999570994,"thread":"ThreadId 125"}
+{"ev":"query-end","kind":"sat","query":53,"result":"unsat (PhasePlain)","secs":9.30043670014129e-2,"solveSecs":5.8708554999611806e-2,"t":0.47080646099493606,"thread":"ThreadId 117","waitSecs":3.4295812001801096e-2}
+{"ev":"query-end","kind":"sat","query":54,"result":"unsat (PhaseAbstract)","secs":0.10653471499972511,"solveSecs":6.555949900211999e-2,"t":0.4850694529959583,"thread":"ThreadId 116","waitSecs":4.097521599760512e-2}
+{"ev":"query-end","kind":"sat","query":55,"result":"unsat (PhaseAbstract)","secs":0.10464917000354035,"solveSecs":5.65565200013225e-2,"t":0.4851045489995158,"thread":"ThreadId 118","waitSecs":4.809265000221785e-2}
+{"ev":"query-end","kind":"sat","query":51,"result":"unsat (PhaseAbstract)","secs":0.15644588499708334,"solveSecs":0.10934494399407413,"t":0.5093068259957363,"thread":"ThreadId 114","waitSecs":4.710094100300921e-2}
+{"ev":"query-end","kind":"sat","query":57,"result":"unsat (PhaseAbstract)","secs":0.1744370379965403,"solveSecs":0.11292398599471198,"t":0.5777570860009291,"thread":"ThreadId 119","waitSecs":6.151305200182833e-2}
+{"ev":"query-end","kind":"sat","query":59,"result":"unsat (PhaseAbstract)","secs":0.16569326400349382,"solveSecs":9.446043700154405e-2,"t":0.5794924000001629,"thread":"ThreadId 121","waitSecs":7.123282700194977e-2}
+{"ev":"query-end","kind":"sat","query":60,"result":"unsat (PhaseAbstract)","secs":0.16567483900143998,"solveSecs":0.10148385500360746,"t":0.5865542799947434,"thread":"ThreadId 122","waitSecs":6.419098399783252e-2}
+{"ev":"query-end","kind":"sat","query":58,"result":"unsat (PhaseAbstract)","secs":0.22332954800367588,"solveSecs":0.1652030140030547,"t":0.6359753309952794,"thread":"ThreadId 120","waitSecs":5.812653400062118e-2}
+{"ev":"query-end","kind":"sat","query":63,"result":"sat (PhaseRefined)","secs":0.1911710020067403,"solveSecs":7.851021100213984e-2,"t":0.6580026209994685,"thread":"ThreadId 125","waitSecs":0.11266079100460047}
+{"ev":"query-start","kind":"sat","of":63,"pair":62,"phase":"check-pairs","props":14,"query":64,"t":0.6736830910012941,"thread":"ThreadId 125"}
+{"ev":"query-end","kind":"sat","query":56,"result":"unsat (PhasePlain)","secs":0.3771261459987727,"solveSecs":0.3076502839976456,"t":0.7698687629963388,"thread":"ThreadId 107","waitSecs":6.94758620011271e-2}
+{"ev":"query-end","kind":"sat","query":62,"result":"unsat (PhaseAbstract)","secs":0.5156980190004106,"solveSecs":0.4026637369970558,"t":0.9804344899966964,"thread":"ThreadId 124","waitSecs":0.11303428200335475}
+{"ev":"query-end","kind":"sat","query":61,"result":"unsat (PhaseAbstract)","secs":0.6697758959999192,"solveSecs":0.5904819450006471,"t":1.0997882599986042,"thread":"ThreadId 123","waitSecs":7.929395099927206e-2}
+{"ev":"query-end","kind":"sat","query":64,"result":"unsat (PhaseAbstract)","secs":1.281715130993689,"solveSecs":1.281567793994327,"t":1.9553996440008632,"thread":"ThreadId 125","waitSecs":1.4733699936186895e-4}
+{"ev":"summary","locations":[],"queries":[{"count":23,"kind":"sat","result":"unsat (PhaseAbstract)","solveSecs":3.718664544998319,"waitSecs":1.1342196950135985},{"count":22,"kind":"sat","result":"unsat (PhasePlain)","solveSecs":1.06081615696894,"waitSecs":0.7382546890294179},{"count":16,"kind":"sat","result":"sat (PhasePlain)","solveSecs":0.48180550299730385,"waitSecs":0.3918549550071475},{"count":4,"kind":"sat","result":"sat (PhaseRefined)","solveSecs":0.3117379689938389,"waitSecs":0.2444075970124686}],"t":1.955680229999416,"thread":"ThreadId 9"}
+{"ev":"phase-end","other":0,"pairs":63,"phase":"check-pairs","sat":0,"secs":1.8927383180052857,"t":1.9558615799978725,"thread":"ThreadId 9","unsat":63}
+{"cexes":0,"ev":"phase-start","phase":"replay","t":1.9561915589947603,"thread":"ThreadId 9"}
+{"cannotReplay":0,"cexes":0,"ev":"phase-end","notReproducible":0,"phase":"replay","secs":2.989599306602031e-5,"t":1.9562211239972385,"thread":"ThreadId 9","validated":0}
+{"cexes":0,"ev":"phase-start","partials":0,"phase":"report","t":1.9563687010013382,"thread":"ThreadId 9","validated":0}
+{"activity":null,"ev":"heartbeat","queries":[],"t":1.956444562994875,"thread":"ThreadId 9","workers":[]}
+{"ev":"end","t":1.9564590599984513,"thread":"ThreadId 9"}
