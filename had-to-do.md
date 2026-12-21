@@ -67,5 +67,13 @@
   10,429.
 - `--smt-debug` printed the props as trees in the query file's comments and ran out of memory on glue queries; such props
   are now left out.
-- glue: no longer runs bitwuzla out of memory within seconds, but the queries that depend on the digit-sum check are
-  still undecided after 15 minutes at 8 GB (see README Phase 2).
+- Canonical hash inputs (`src/EVM/Keccak.hs`, `src/EVM/Expr.hs`): the two sides write the same hash inputs
+  differently, so hevm had two keccak terms for one hash and the solver proved their inputs equal, hash by hash.
+  Before encoding, each keccak of a concrete length up to 1024 bytes now hashes a buffer rebuilt from its bytes,
+  innermost first; words of masks, shifts and ors get one form per set of bits; bits a prop `0 == e` forces to zero
+  count as zero (the padding check). A glue query: 81 keccaks, unknown after 300 s; now 21, unsat in 6 s.
+- Constant propagation (`src/EVM/Expr.hs`): a term pinned by a prop kept its old subterms, so a known calldata offset
+  was never substituted into it.
+- Reading a byte through a copy with a symbolic source offset (`src/EVM/Expr.hs`): now reads the source.
+- glue: QED on canonical calldata, with the padding check prepended to both sides and two small lemmas that it
+  changes nothing (README Phase 2).

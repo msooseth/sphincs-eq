@@ -1,0 +1,965 @@
+;;; leanSPHINCS EVM verifier in Geas assembly.
+;;;
+;;; Parameters (matching scripts/scheme.py and evm/src/LeanSphincs.sol):
+;;;   N = 18 bytes (144-bit hashes), layers = (5, 5, 18) bottom-first (H = 28),
+;;;   FORS: K = 16 trees of height A = 10,
+;;;   WOTS+C: V = 36 chains of length W = 16, target digit sum T = 340,
+;;;   message = 36 bytes (m0: 32 bytes, m1: 4 high bytes + 28 zero bytes),
+;;;   signature = 5646 bytes, 812 keccak256 calls.
+;;;
+;;; ABI:
+;;;   verify(bytes32 P, bytes32 root, bytes32 m0, bytes32 m1, bytes calldata sig)
+;;;     external pure returns (bool)
+;;;
+;;; Memory layout:
+;;;   0x00..0x11: P (18 bytes)
+;;;   0x08..0x27: P[8..17] (10 bytes) || ADRS (22 bytes)
+;;;               0x12: layer (1B), 0x13..0x1a: tree (8B), 0x1b: typ (1B),
+;;;               0x1c..0x1f: keypair (4B), 0x20..0x23: word2 (4B), 0x24..0x27: word3 (4B)
+;;;   0x28..0x39: payload slot 0 (18 bytes); 1-node hash length STEP = 0x3a (58B)
+;;;   0x3a..0x4b: payload slot 1 (18 bytes); 2-node hash length NODE = 0x4c (76B)
+;;;               (encoding hash length = 0x3e (62B): 0x3a..0x3d holds 4-byte counter)
+;;;   0x4c..0x5f: scratch overrun room (mstore at 0x3a ends at 0x5a <= 0x60)
+;;;   0x60..0x30f: LEAF/ROOTS buffer: P at 0x60, ADRS at 0x68, outputs from 0x88
+;;;               FORS_ROOTS hashes 328 bytes (0x148); WOTS_PK hashes 688 bytes (0x2b0)
+;;;   0x320..0x5a7: WOTS chain-start copy buffer (36 * 18 = 648 bytes)
+
+#pragma target "cancun"
+
+;;; ----------------------------------------------------------------------------
+;;; CONSTANTS ------------------------------------------------------------------
+
+#define N           = 18
+#define SIG_LEN     = 5646
+#define SIG_CD_OFF  = 0xc4              ; canonical calldata start of sig bytes
+
+#define AW          = 0x08              ; word offset for tail || ADRS
+#define AD_CHAIN_LO = 0x23              ; low byte of ADRS.word2 (chain index / tree height)
+#define AD_STEP_LO  = 0x27              ; low byte of ADRS.word3 (chain step / tree index lo)
+#define PL          = 0x28              ; payload slot 0 (18 bytes)
+#define PL1         = 0x3a              ; payload slot 1 (18 bytes)
+#define STEP_LEN    = 0x3a              ; 58 bytes: P || ADRS || node
+#define ENC_LEN     = 0x3e              ; 62 bytes: P || ADRS || M || counter
+#define NODE_LEN    = 0x4c              ; 76 bytes: P || ADRS || left || right
+
+#define LEAF        = 0x60              ; buffer for FORS_ROOTS and WOTS_PK
+#define LEAF_AW     = 0x68              ; LEAF + AW
+#define LEAF_OUT    = 0x88              ; LEAF + PL
+#define FORS_PK_LEN = 328               ; 0x28 + 16 * 18
+#define WOTS_PK_LEN = 688               ; 0x28 + 36 * 18
+#define WOTS_BUF    = 0x320             ; 648-byte copy buffer for WOTS chain inputs
+#define WOTS_BYTES  = 648               ; 36 * 18
+
+#define TYP_WOTS_PK    = 1 << 96
+#define TYP_TREE       = 2 << 96
+#define TYP_FORS_TREE  = 3 << 96
+#define TYP_FORS_ROOTS = 4 << 96
+#define TYP_ENCODING   = 7 << 96
+
+#define T_SUM       = 340
+#define MASK18      = 0xffffffffffffffffffffffffffffffffffff0000000000000000000000000000
+#define MASK_NIBBLE = 0x0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f
+#define MASK_BYTE   = 0x00ff00ff00ff00ff00ff00ff00ff00ff00ff
+#define MUL_SUM16   = 0x000100010001000100010001000100010001
+
+;; Digest domain frame: 0x00 || 0x28 || "leanSPHINCS:n18:h5.5.18:k16a10w16v36T340" (42 bytes)
+#define FRAME_LO    = 0x00286c65616e535048494e43533a6e31383a68352e352e31383a6b3136613130
+#define FRAME_HI    = 0x4e43533a6e31383a68352e352e31383a6b313661313077313676333654333430
+
+;; Signature byte offsets (relative to start of sig)
+#define AT_FORS     = 18
+#define AT_L0_WOTS  = 3186
+#define AT_L0_PATH  = 3838
+#define AT_L1_WOTS  = 3928
+#define AT_L1_PATH  = 4580
+#define AT_L2_WOTS  = 4670
+#define AT_L2_PATH  = 5322
+
+;; Relative PC jump offsets for an inline 15-step WOTS fallthrough ladder:
+;;   pc(1B) + add(1B) + jump(1B) = 3B to step_0;
+;;   step_0 = 9B (uses push0); step_1..step_14 = 10B each (push1 j);
+;;   step_15 (fallthrough exit) is at offset 3 + 9 + 14*10 = 152 (< 256).
+#define REL_TABLE = (3 << 248) | (12 << 240) | (22 << 232) | (32 << 224) | (42 << 216) | (52 << 208) | (62 << 200) | (72 << 192) | (82 << 184) | (92 << 176) | (102 << 168) | (112 << 160) | (122 << 152) | (132 << 144) | (142 << 136) | (152 << 128)
+
+;;; ----------------------------------------------------------------------------
+;;; INSTRUCTION MACROS ---------------------------------------------------------
+
+;; Load sibling from calldata, order (left, right) by t & 1, store to 0x28/0x3a,
+;; and advance t := t >> 1. Stack: [h, t, ..] -> [t', ..]
+#define %merkle_pair(cd_off) {      ; [h, t, ..]
+    push $cd_off                    ; [off, h, t, ..]
+    calldataload                    ; [sib, h, t, ..]
+    push 1                          ; [1, sib, h, t, ..]
+    dup4                            ; [t, 1, sib, h, t, ..]
+    and                             ; [bit, sib, h, t, ..]
+    jumpi @ordered                  ; [sib, h, t, ..]
+    swap1                           ; [h, sib, t, ..]
+ordered:                            ; [left, right, t, ..]
+    push PL                         ; [0x28, left, right, t, ..]
+    mstore                          ; [right, t, ..]
+    push PL1                        ; [0x3a, right, t, ..]
+    mstore                          ; [t, ..]
+    push 1                          ; [1, t, ..]
+    shr                             ; [t', ..]
+}
+
+;; Write ADRS at 0x08 and hash 76-byte internal node.
+#define %adrs_and_hash {            ; [adrs, ..]
+    push AW                         ; [0x08, adrs, ..]
+    mstore                          ; [..]
+    push NODE_LEN                   ; [0x4c, ..]
+    push 0                          ; [0, 0x4c, ..]
+    keccak256                       ; [h', ..]
+}
+
+;; Generic hypertree Merkle level (non-last): [h, t, base, ..] -> [h', t', base, ..]
+#define %merkle_level(z, cd_off) {  ; [h, t, base, ..]
+    %merkle_pair($cd_off)           ; [t', base, ..]
+    dup2                            ; [base, t', base, ..]
+    push $z << 32                   ; [z<<32, base, t', base, ..]
+    or                              ; [base_z, t', base, ..]
+    dup2                            ; [t', base_z, t', base, ..]
+    or                              ; [adrs, t', base, ..]
+    %adrs_and_hash                  ; [h', t', base, ..]
+}
+
+;; Hypertree Merkle level where 0x20..0x22 and 0x24..0x26 are already 0 (t' < 256):
+;; updates only bytes 0x23 (height z) and 0x27 (index t'). Saves 3 gas/level.
+#define %merkle_level_byte(z, cd_off) { ; [h, t, base, ..]
+    %merkle_pair($cd_off)           ; [t', base, ..]
+    push $z                         ; [z, t', base, ..]
+    push AD_CHAIN_LO                ; [0x23, z, t', base, ..]
+    mstore8                         ; [t', base, ..]
+    dup1                            ; [t', t', base, ..]
+    push AD_STEP_LO                 ; [0x27, t', t', base, ..]
+    mstore8                         ; [t', base, ..]
+    push NODE_LEN                   ; [0x4c, t', base, ..]
+    push 0                          ; [0, 0x4c, t', base, ..]
+    keccak256                       ; [h', t', base, ..]
+}
+
+;; Last level of a hypertree Merkle path (z = height): t' is always 0;
+;; consumes h, t, and base.
+#define %path_last_level(z, cd_off) { ; [h, t, base, ..]
+    push $cd_off                    ; [off, h, t, base, ..]
+    calldataload                    ; [sib, h, t, base, ..]
+    push 1                          ; [1, sib, h, t, base, ..]
+    dup4                            ; [t, 1, sib, h, t, base, ..]
+    and                             ; [bit, sib, h, t, base, ..]
+    jumpi @ordered                  ; [sib, h, t, base, ..]
+    swap1                           ; [h, sib, t, base, ..]
+ordered:                            ; [left, right, t, base, ..]
+    push PL                         ; [0x28, left, right, t, base, ..]
+    mstore                          ; [right, t, base, ..]
+    push PL1                        ; [0x3a, right, t, base, ..]
+    mstore                          ; [t, base, ..]
+    pop                             ; [base, ..]
+    push $z << 32                   ; [z<<32, base, ..]
+    or                              ; [adrs, ..]
+    %adrs_and_hash                  ; [h', ..]
+}
+
+;; FORS tree body using precomputed b9..b0 on stack:
+;; Stack in:  [t, b9, b8, b7, b6, b5, b4, b3, b2, b1, b0]
+;; Stack out: [b9, b8, b7, b6, b5, b4, b3, b2, b1, b0]
+#define %fors_tree_body(c, base_off) { ; [t, b9, b8, b7, b6, b5, b4, b3, b2, b1, b0]
+    push 0
+    mload
+    push 0xffffffffffffffff000000000000000000000000000000000000000000000000
+    and
+    push 0x1000
+    mstore
+    push 0x1020
+    mstore
+    dup10
+    push 0x1040
+    mstore
+    dup9
+    push 0x1060
+    mstore
+    dup8
+    push 0x1080
+    mstore
+    dup7
+    push 0x10a0
+    mstore
+    dup6
+    push 0x10c0
+    mstore
+    dup5
+    push 0x10e0
+    mstore
+    dup4
+    push 0x1100
+    mstore
+    dup3
+    push 0x1120
+    mstore
+    dup2
+    push 0x1140
+    mstore
+    dup1
+    push 0x1160
+    mstore
+    push 198
+    push $base_off
+    push 0x1180
+    calldatacopy
+    push 0x246
+    push 0x1000
+    keccak256
+
+    dup1
+    push 1
+    add
+    dup1
+    push 0x08
+    mstore
+    dup1
+    push 0x28
+    mstore
+    push 0x3a
+    mstore
+    push LEAF_OUT + (18 * $c)
+    mstore
+}
+
+#define %fors_tree_0 {              ; [b9, b8, b7, b6, b5, b4, b3, b2, b1, b0, d0]
+    dup11                           ; [d0, b9]
+    push 246                        ; [246, d0, b9]
+    shr                             ; [t, b9]
+    %fors_tree_body(0, SIG_CD_OFF + AT_FORS)
+}
+
+#define %fors_tree(c) {             ; [b9, b8, b7, b6, b5, b4, b3, b2, b1, b0, d0]
+    dup11                           ; [d0, b9]
+    push 256 - (10 * ($c + 1))      ; [sh, d0, b9]
+    shr                             ; [d0>>sh, b9]
+    push 0x3ff                      ; [0x3ff, d0>>sh, b9]
+    and                             ; [idx, b9]
+    push $c << 10                   ; [c<<10, idx, b9]
+    or                              ; [t, b9]
+    %fors_tree_body($c, SIG_CD_OFF + AT_FORS + (198 * $c))
+}
+
+;; Inline 15-step WOTS chain fallthrough ladder (exact 9B + 14*10B + 1B = 150B).
+;; Stack at every step: [v, rel_table, 0x3a, 0x28, 0x27, lo, hi, ..]
+#define %inline_step(j) {           ; [v, ..]
+    jumpdest                        ; [v, ..]
+    push $j                         ; [j, v, ..]
+    dup6                            ; [0x27, j, v, ..]
+    mstore8                         ; [v, ..]
+    dup4                            ; [0x28, v, ..]
+    mstore                          ; [..]
+    dup2                            ; [0x3a, ..]
+    push 0                          ; [0, 0x3a, ..]
+    keccak256                       ; [v', ..]
+}
+
+#define %inline_chain_ladder {      ; [v, ..]
+    %inline_step(0)
+    %inline_step(1)
+    %inline_step(2)
+    %inline_step(3)
+    %inline_step(4)
+    %inline_step(5)
+    %inline_step(6)
+    %inline_step(7)
+    %inline_step(8)
+    %inline_step(9)
+    %inline_step(10)
+    %inline_step(11)
+    %inline_step(12)
+    %inline_step(13)
+    %inline_step(14)
+    jumpdest                        ; [v_end, ..]
+}
+
+;; Inline WOTS chain i (even: digit from hi at dup8; odd: digit from lo at dup7).
+;; Stack: [rel_table, 0x3a, 0x28, 0x27, lo, hi, ..]
+#define %wots_inline_even_0 {       ; [..]
+    ;; Chain 0: 0x23 is already 0 from mstore(0x08, wots_base).
+    push WOTS_BUF                   ; [src, ..]
+    mload                           ; [v, ..]
+    dup2                            ; [rel_table, v, ..]
+    dup8                            ; [hi, rel_table, v, ..]
+    push 14                         ; [14, hi, rel_table, v, ..]
+    byte                            ; [d, rel_table, v, ..]
+    %chain_stub
+    push LEAF_OUT                   ; [out, v_end, ..]
+    mstore                          ; [..]
+}
+
+#define %wots_inline_even(i, k) {   ; [..]
+    push $i                         ; [i, ..]
+    push AD_CHAIN_LO                ; [0x23, i, ..]
+    mstore8                         ; [..]
+    push WOTS_BUF + (18 * $i)       ; [src, ..]
+    mload                           ; [v, ..]
+    dup2                            ; [rel_table, v, ..]
+    dup8                            ; [hi, rel_table, v, ..]
+    push 14 + $k                    ; [14+k, hi, rel_table, v, ..]
+    byte                            ; [d, rel_table, v, ..]
+    %chain_stub
+    push LEAF_OUT + (18 * $i)       ; [out, v_end, ..]
+    mstore                          ; [..]
+}
+
+#define %wots_inline_odd(i, k) {    ; [..]
+    push $i                         ; [i, ..]
+    push AD_CHAIN_LO                ; [0x23, i, ..]
+    mstore8                         ; [..]
+    push WOTS_BUF + (18 * $i)       ; [src, ..]
+    mload                           ; [v, ..]
+    dup2                            ; [rel_table, v, ..]
+    dup7                            ; [lo, rel_table, v, ..]
+    push 14 + $k                    ; [14+k, lo, rel_table, v, ..]
+    byte                            ; [d, rel_table, v, ..]
+    %chain_stub
+    push LEAF_OUT + (18 * $i)       ; [out, v_end, ..]
+    mstore                          ; [..]
+}
+
+#define %wots_inline_pair(k) {      ; [..]
+    %wots_inline_even(2 * $k, $k)
+    %wots_inline_odd(2 * $k + 1, $k)
+}
+
+;; Height-5 Merkle path: consumes [h, leaf, base] -> [root]
+#define %path5(path_at) {           ; [h, leaf, base, ..]
+    push 0
+    mload
+    push 0xffffffffffffffff000000000000000000000000000000000000000000000000
+    and
+    push 0x1000
+    mstore
+    push 0xffffffffffffffffffffffffffffffffffff0000000000000000000000000000
+    and
+    push 0x1060
+    mstore
+    push 0x1040
+    mstore
+    push 0x1020
+    mstore
+    push 90
+    push SIG_CD_OFF + $path_at
+    push 0x1080
+    calldatacopy
+    push 0xda
+    push 0x1000
+    keccak256
+
+    dup1
+    push 1
+    add
+    dup1
+    push 0x08
+    mstore
+    dup1
+    push 0x28
+    mstore
+    push 0x3a
+    mstore
+}
+
+;; Height-18 Merkle path: consumes [h, leaf, base] -> [root]
+;; For z = 11..17, t' < 128 and level 10 already zeroed bytes 0x20..0x22 & 0x24..0x26.
+#define %path18(path_at) {          ; [h, leaf, base, ..]
+    push 0
+    mload
+    push 0xffffffffffffffff000000000000000000000000000000000000000000000000
+    and
+    push 0x1000
+    mstore
+    push 0xffffffffffffffffffffffffffffffffffff0000000000000000000000000000
+    and
+    push 0x1060
+    mstore
+    push 0x1040
+    mstore
+    push 0x1020
+    mstore
+    push 324
+    push SIG_CD_OFF + $path_at
+    push 0x1080
+    calldatacopy
+    push 0x1c4
+    push 0x1000
+    keccak256
+
+    dup1
+    push 1
+    add
+    dup1
+    push 0x08
+    mstore
+    dup1
+    push 0x28
+    mstore
+    push 0x3a
+    mstore
+}
+
+
+;; stub: [d, rel, v, ..] -> [h, ..]
+#define %chain_stub {
+    push 0
+    mload
+    push 0x1000
+    mstore
+    push 0x20
+    mload
+    push 0xffffffffffffff00000000000000000000000000000000000000000000000000
+    and
+    push 0x1020
+    mstore
+    push 0x1040
+    mstore
+    pop
+    push 0xffffffffffffffffffffffffffffffffffff0000000000000000000000000000
+    and
+    push 0x1060
+    mstore
+    push 0x80
+    push 0x1000
+    keccak256
+    dup1
+    push 1
+    add
+    dup1
+    push 0x27
+    mstore
+    push 0x28
+    mstore
+    dup1
+    push 0xffffffffffffffffffffffffffffffffffff0000000000000000000000000000
+    and
+    swap1
+    push 1
+    add
+    push 0xffffffffffffffffffffffffffff
+    and
+    or
+}
+
+;;; ----------------------------------------------------------------------------
+;;; MAIN ENTRY & ABI DISPATCH --------------------------------------------------
+
+    ;; Non-payable check
+    callvalue                       ; [val]
+    jumpi @do_revert                ; []
+
+    ;; Check sig offset == 0xa0 (canonical ABI fast path).
+    ;; Since 0xa0 sits in byte 0xa3, matching 0xa0 implies calldatasize >= 0xa4.
+    push 0x84                       ; [0x84]
+    calldataload                    ; [sig_off]
+    push 0xa0                       ; [0xa0, sig_off]
+    sub                             ; [diff]
+    jumpi @noncanon_off             ; []
+
+    ;; Selector check: verify(bytes32,bytes32,bytes32,bytes32,bytes)
+    push 0                          ; [0]
+    calldataload                    ; [w0]
+    push 224                        ; [224, w0]
+    shr                             ; [sel]
+    push selector("verify(bytes32,bytes32,bytes32,bytes32,bytes)")
+    sub                             ; [diff]
+    jumpi @do_revert                ; []
+
+    ;; Fast-path length check: sig.length == 5646 and calldatasize >= 0xc4 + 5646.
+    push 0xa4                       ; [0xa4]
+    calldataload                    ; [sig_len]
+    push SIG_LEN                    ; [5646, sig_len]
+    sub                             ; [diff]
+    jumpi @check_bad_len            ; []
+    push SIG_CD_OFF + SIG_LEN       ; [5842]
+    calldatasize                    ; [cdsz, 5842]
+    lt                              ; [cdsz < 5842]
+    jumpi @do_revert                ; []
+
+;;; ----------------------------------------------------------------------------
+;;; 1. MESSAGE DIGEST ----------------------------------------------------------
+
+    ;; keccak256(R | P | root | 0x00 | 40 | context | m)
+    push 0x64
+    calldataload
+    push 32
+    shl
+    push 0x04
+    calldataload
+    push 144
+    shl
+    or
+    jumpi @return_false
+    push SIG_CD_OFF                 ; [0xc4]
+    calldataload                    ; [R]
+    push 0                          ; [0, R]
+    mstore                          ; []
+    push 0x04                       ; [0x04]
+    calldataload                    ; [P]
+    dup1                            ; [P, P]
+    push 0x12                       ; [0x12, P, P]
+    mstore                          ; [P]
+    push 0x24                       ; [0x24, P]
+    calldataload                    ; [root, P]
+    push 0x24                       ; [0x24, root, P]
+    mstore                          ; [P]
+    push FRAME_LO                   ; [frame_lo, P]
+    push 0x36                       ; [0x36, frame_lo, P]
+    mstore                          ; [P]
+    push FRAME_HI                   ; [frame_hi, P]
+    push 0x40                       ; [0x40, frame_hi, P]
+    mstore                          ; [P]
+    push 0x44                       ; [0x44, P]
+    calldataload                    ; [m0, P]
+    push 0x60                       ; [0x60, m0, P]
+    mstore                          ; [P]
+    push 0x64                       ; [0x64, P]
+    calldataload                    ; [m1, P]
+    push 0x80                       ; [0x80, m1, P]
+    mstore                          ; [P]
+    push 0x84                       ; [0x84, P]
+    push 0                          ; [0, 0x84, P]
+    keccak256                       ; [d0, P]
+
+    ;; Store P at 0x00 and 0x60; tail = shl(64, P) (valid P has zero low 14 bytes;
+    ;; nonzero low bytes are unconditionally rejected in the final check).
+    swap1                           ; [P, d0]
+    dup1                            ; [P, P, d0]
+    push 0                          ; [0, P, P, d0]
+    mstore                          ; [P, d0]
+    dup1                            ; [P, P, d0]
+    push LEAF                       ; [0x60, P, P, d0]
+    mstore                          ; [P, d0]
+    push 64                         ; [64, P, d0]
+    shl                             ; [tail, d0]
+
+    ;; Unpack tree (23 bits) and leaf0 (5 bits) from d0
+    swap1                           ; [d0, tail]
+    dup1                            ; [d0, d0, tail]
+    push 72                         ; [72, d0, d0, tail]
+    shr                             ; [d0>>72, d0, tail]
+    push 0x7fffff                   ; [mask23, d0>>72, d0, tail]
+    and                             ; [tree, d0, tail]
+    swap1                           ; [d0, tree, tail]
+    dup1                            ; [d0, d0, tree, tail]
+    push 64                         ; [64, d0, d0, tree, tail]
+    shr                             ; [d0>>64, d0, tree, tail]
+    push 0x1f                       ; [0x1f, d0>>64, d0, tree, tail]
+    and                             ; [leaf0, d0, tree, tail]
+    swap1                           ; [d0, leaf0, tree, tail]
+
+    ;; lay0 = tail | (tree << 104)
+    dup3                            ; [tree, d0, leaf0, tree, tail]
+    push 104                        ; [104, tree, d0, leaf0, tree, tail]
+    shl                             ; [tree<<104, d0, leaf0, tree, tail]
+    dup5                            ; [tail, tree<<104, d0, leaf0, tree, tail]
+    or                              ; [lay0, d0, leaf0, tree, tail]
+    swap1                           ; [d0, lay0, leaf0, tree, tail]
+
+    ;; kp0 = lay0 | (leaf0 << 64)
+    dup3                            ; [leaf0, d0, lay0, leaf0, tree, tail]
+    push 64                         ; [64, leaf0, d0, lay0, leaf0, tree, tail]
+    shl                             ; [leaf0<<64, d0, lay0, leaf0, tree, tail]
+    dup3                            ; [lay0, leaf0<<64, d0, lay0, leaf0, tree, tail]
+    or                              ; [kp0, d0, lay0, leaf0, tree, tail]
+
+    ;; Write FORS_ROOTS ADRS at 0x68
+    dup1                            ; [kp0, kp0, d0, lay0, leaf0, tree, tail]
+    push TYP_FORS_ROOTS             ; [FORS_ROOTS, kp0, kp0, d0, lay0, leaf0, tree, tail]
+    or                              ; [roots_adrs, kp0, d0, lay0, leaf0, tree, tail]
+    push LEAF_AW                    ; [0x68, roots_adrs, kp0, d0, lay0, leaf0, tree, tail]
+    mstore                          ; [kp0, d0, lay0, leaf0, tree, tail]
+
+    ;; Precompute base_0 .. base_9 on stack: [base_9, ..., base_0, d0, kp0, lay0, leaf0, tree, tail]
+    swap1                           ; [d0, kp0, lay0, leaf0, tree, tail]
+    dup2                            ; [kp0, d0, kp0, lay0, leaf0, tree, tail]
+    push TYP_FORS_TREE              ; [FORS_TREE, kp0, d0, kp0, lay0, leaf0, tree, tail]
+    or                              ; [base_0, d0, kp0, lay0, leaf0, tree, tail]
+    dup1
+    push 1 << 32
+    add                             ; [base_1, base_0, d0, ..]
+    dup1
+    push 1 << 32
+    add                             ; [base_2, ..]
+    dup1
+    push 1 << 32
+    add                             ; [base_3, ..]
+    dup1
+    push 1 << 32
+    add                             ; [base_4, ..]
+    dup1
+    push 1 << 32
+    add                             ; [base_5, ..]
+    dup1
+    push 1 << 32
+    add                             ; [base_6, ..]
+    dup1
+    push 1 << 32
+    add                             ; [base_7, ..]
+    dup1
+    push 1 << 32
+    add                             ; [base_8, ..]
+    dup1
+    push 1 << 32
+    add                             ; [base_9, base_8, base_7, base_6, base_5, base_4, base_3, base_2, base_1, base_0, d0, kp0, lay0, leaf0, tree, tail]
+
+;;; ----------------------------------------------------------------------------
+;;; 2. FORS (16 trees of height 10) --------------------------------------------
+
+    %fors_tree_0
+    %fors_tree(1)
+    %fors_tree(2)
+    %fors_tree(3)
+    %fors_tree(4)
+    %fors_tree(5)
+    %fors_tree(6)
+    %fors_tree(7)
+    %fors_tree(8)
+    %fors_tree(9)
+    %fors_tree(10)
+    %fors_tree(11)
+    %fors_tree(12)
+    %fors_tree(13)
+    %fors_tree(14)
+    %fors_tree(15)
+    pop                             ; pop base_9
+    pop                             ; pop base_8
+    pop                             ; pop base_7
+    pop                             ; pop base_6
+    pop                             ; pop base_5
+    pop                             ; pop base_4
+    pop                             ; pop base_3
+    pop                             ; pop base_2
+    pop                             ; pop base_1
+    pop                             ; pop base_0
+    pop                             ; [kp0, lay0, leaf0, tree, tail]
+
+    ;; Hash FORS public key (328 bytes at 0x60)
+    push FORS_PK_LEN                ; [328, kp0, lay0, leaf0, tree, tail]
+    push LEAF                       ; [0x60, 328, kp0, lay0, leaf0, tree, tail]
+    keccak256                       ; [h0, kp0, lay0, leaf0, tree, tail]
+
+;;; ----------------------------------------------------------------------------
+;;; 3. HYPERTREE LAYER 0 (WOTS+C + height-5 Merkle path) -----------------------
+
+    ;; Call wots([sig_cd_off, wots_base, M, ret_pc]) -> [wots_pk]
+    push @l0_after_wots             ; [@ret, h0, kp0, lay0, leaf0, tree, tail]
+    swap2                           ; [kp0, h0, @ret, lay0, leaf0, tree, tail]
+    push SIG_CD_OFF + AT_L0_WOTS    ; [sig_off, kp0, h0, @ret, lay0, leaf0, tree, tail]
+    jump @wots                      ; [sig_off, kp0, h0, @ret, lay0, leaf0, tree, tail]
+l0_after_wots:                      ; [w0, lay0, leaf0, tree, tail]
+
+    ;; path5(w0, leaf0, lay0 | TYP_TREE)
+    swap1                           ; [lay0, w0, leaf0, tree, tail]
+    push TYP_TREE                   ; [TREE, lay0, w0, leaf0, tree, tail]
+    or                              ; [base0, w0, leaf0, tree, tail]
+    swap2                           ; [leaf0, w0, base0, tree, tail]
+    swap1                           ; [w0, leaf0, base0, tree, tail]
+    %path5(AT_L0_PATH)              ; [h1, tree, tail]
+
+;;; ----------------------------------------------------------------------------
+;;; 4. HYPERTREE LAYER 1 (WOTS+C + height-5 Merkle path) -----------------------
+
+    ;; tree1 = tree >> 5; leaf1 = tree & 0x1f
+    swap1                           ; [tree, h1, tail]
+    dup1                            ; [tree, tree, h1, tail]
+    push 5                          ; [5, tree, tree, h1, tail]
+    shr                             ; [tree1, tree, h1, tail]
+    swap1                           ; [tree, tree1, h1, tail]
+    push 0x1f                       ; [0x1f, tree, tree1, h1, tail]
+    and                             ; [leaf1, tree1, h1, tail]
+
+    ;; lay1 = tail | (1 << 168) | (tree1 << 104)
+    dup2                            ; [tree1, leaf1, tree1, h1, tail]
+    push 104                        ; [104, tree1, leaf1, tree1, h1, tail]
+    shl                             ; [tree1<<104, leaf1, tree1, h1, tail]
+    dup5                            ; [tail, tree1<<104, leaf1, tree1, h1, tail]
+    or                              ; [t|tr1, leaf1, tree1, h1, tail]
+    push 1 << 168                   ; [1<<168, t|tr1, leaf1, tree1, h1, tail]
+    or                              ; [lay1, leaf1, tree1, h1, tail]
+
+    ;; Call wots([sig_off, kp1, h1, @l1_after_wots]) -> [w1, leaf1, tree1, lay1, tail]
+    swap3                           ; [h1, leaf1, tree1, lay1, tail]
+    push @l1_after_wots             ; [@ret, h1, leaf1, tree1, lay1, tail]
+    swap1                           ; [h1, @ret, leaf1, tree1, lay1, tail]
+    dup3                            ; [leaf1, h1, @ret, leaf1, tree1, lay1, tail]
+    push 64                         ; [64, leaf1, h1, @ret, leaf1, tree1, lay1, tail]
+    shl                             ; [leaf1<<64, h1, @ret, leaf1, tree1, lay1, tail]
+    dup6                            ; [lay1, leaf1<<64, h1, @ret, leaf1, tree1, lay1, tail]
+    or                              ; [kp1, h1, @ret, leaf1, tree1, lay1, tail]
+    push SIG_CD_OFF + AT_L1_WOTS    ; [sig_off, kp1, h1, @ret, leaf1, tree1, lay1, tail]
+    jump @wots                      ; [sig_off, kp1, h1, @ret, leaf1, tree1, lay1, tail]
+l1_after_wots:                      ; [w1, leaf1, tree1, lay1, tail]
+
+    ;; path5(w1, leaf1, lay1 | TYP_TREE)
+    swap3                           ; [lay1, leaf1, tree1, w1, tail]
+    push TYP_TREE                   ; [TREE, lay1, leaf1, tree1, w1, tail]
+    or                              ; [base1, leaf1, tree1, w1, tail]
+    swap2                           ; [tree1, leaf1, base1, w1, tail]
+    swap3                           ; [w1, leaf1, base1, tree1, tail]
+    %path5(AT_L1_PATH)              ; [h2, tree1, tail]
+
+;;; ----------------------------------------------------------------------------
+;;; 5. HYPERTREE LAYER 2 (WOTS+C + height-18 Merkle path) ----------------------
+
+    ;; Since tree is 23 bits, tree1 = tree >> 5 is already 18-bit leaf2, and tree2 = 0.
+    ;; lay2 = tail | (2 << 168)
+    swap2                           ; [tail, leaf2, h2]
+    push 2 << 168                   ; [2<<168, tail, leaf2, h2]
+    or                              ; [lay2, leaf2, h2]
+    swap2                           ; [h2, leaf2, lay2]
+
+    ;; Call wots([sig_off, kp2, h2, @l2_after_wots]) -> [w2, leaf2, lay2]
+    push @l2_after_wots             ; [@ret, h2, leaf2, lay2]
+    swap1                           ; [h2, @ret, leaf2, lay2]
+    dup3                            ; [leaf2, h2, @ret, leaf2, lay2]
+    push 64                         ; [64, leaf2, h2, @ret, leaf2, lay2]
+    shl                             ; [leaf2<<64, h2, @ret, leaf2, lay2]
+    dup5                            ; [lay2, leaf2<<64, h2, @ret, leaf2, lay2]
+    or                              ; [kp2, h2, @ret, leaf2, lay2]
+    push SIG_CD_OFF + AT_L2_WOTS    ; [sig_off, kp2, h2, @ret, leaf2, lay2]
+    jump @wots                      ; [sig_off, kp2, h2, @ret, leaf2, lay2]
+l2_after_wots:                      ; [w2, leaf2, lay2]
+
+    ;; path18(w2, leaf2, lay2 | TYP_TREE)
+    swap2                           ; [lay2, leaf2, w2]
+    push TYP_TREE                   ; [TREE, lay2, leaf2, w2]
+    or                              ; [base2, leaf2, w2]
+    swap2                           ; [w2, leaf2, base2]
+    %path18(AT_L2_PATH)             ; [h_root]
+
+;;; ----------------------------------------------------------------------------
+;;; 6. FINAL ROOT & LOW-BYTE CHECK ---------------------------------------------
+
+    push MASK18                     ; [mask18, h_root]
+    and                             ; [h_18]
+    push 0x24                       ; [0x24, h_18]
+    calldataload                    ; [root, h_18]
+    eq                              ; [root_ok]
+    push 0x64                       ; [0x64, root_ok]
+    calldataload                    ; [m1, root_ok]
+    push 32                         ; [32, m1, root_ok]
+    shl                             ; [m1_lo, root_ok]
+    push 0x04                       ; [0x04, m1_lo, root_ok]
+    calldataload                    ; [P, m1_lo, root_ok]
+    push 144                        ; [144, P, m1_lo, root_ok]
+    shl                             ; [P_lo, m1_lo, root_ok]
+    or                              ; [bad_lo, root_ok]
+    iszero                          ; [lo_ok, root_ok]
+    and                             ; [ok]
+    push 0                          ; [0, ok]
+    mstore                          ; []
+    push 32                         ; [32]
+    push 0                          ; [0, 32]
+    return                          ; []
+
+;;; ----------------------------------------------------------------------------
+;;; WOTS+C SUBROUTINE (36 chains with inline relative-PC fallthrough ladders) --
+;;; Input stack:  [sig_off, wots_base, M, ret_pc, ..]
+;;; Output stack: [wots_pk, ..] (or jumps to @return_false on bad digit sum)
+
+wots:                               ; [..]
+    ;; 1. Encode message + 4-byte counter -> digits
+    dup2
+    push TYP_ENCODING               ; [ENC, ..]
+    or                              ; [enc_adrs, ..]
+    push AW                         ; [0x08, enc_adrs, ..]
+    mstore                          ; [..]
+    swap2
+    push PL                         ; [0x28, ..]
+    mstore                          ; [..]
+    dup2                            ; [sig_off, ..]
+    calldataload                    ; [ctr_word, ..]
+    push PL1                        ; [0x3a, ctr_word, ..]
+    mstore                          ; [..]
+    push ENC_LEN                    ; [0x3e, ..]
+    push 0                          ; [0, 0x3e, ..]
+    keccak256                       ; [digits, ..]
+
+    ;; 2. Write WOTS_PK address at 0x68 and CHAIN address at 0x08
+    swap1
+    dup1
+    push TYP_WOTS_PK                ; [WOTS_PK, ..]
+    or                              ; [pk_adrs, ..]
+    push LEAF_AW                    ; [0x68, pk_adrs, ..]
+    mstore                          ; [..]
+    push AW                         ; [0x08, ..]
+    mstore                          ; [digits, ..]
+
+    ;; 3. Split digits into lo (odd nibbles) and hi (even nibbles) & check sum == 340
+    dup1
+    push 0x1000
+    mstore
+    push 0x20
+    push 0x1000
+    keccak256
+    push 1
+    and
+    jumpi @return_false
+    push 112
+    shr
+    dup1
+    push MASK_NIBBLE
+    and
+    swap1
+    push 4
+    shr
+    push MASK_NIBBLE
+    and
+
+    ;; 4. Copy 648 bytes of WOTS chain starts into memory buffer WOTS_BUF (0x320)
+    swap2                           ; [sig_off, lo, hi, ..]
+    push 4                          ; [4, sig_off, lo, hi, ..]
+    add                             ; [sig_off+4, lo, hi, ..]
+    push WOTS_BYTES                 ; [648, sig_off+4, lo, hi, ..]
+    swap1                           ; [sig_off+4, 648, lo, hi, ..]
+    push WOTS_BUF                   ; [0x320, sig_off+4, 648, lo, hi, ..]
+    calldatacopy                    ; [lo, hi, ..]
+
+    ;; 5. Push hot constants directly on top (zero swaps!):
+    ;;    [rel_table, 0x3a, 0x28, 0x27, lo, hi, ret_pc, ..]
+    push AD_STEP_LO                 ; [0x27, lo, hi, ..]
+    push PL                         ; [0x28, 0x27, lo, hi, ..]
+    push STEP_LEN                   ; [0x3a, 0x28, 0x27, lo, hi, ..]
+    push REL_TABLE                  ; [rel, 0x3a, 0x28, 0x27, lo, hi, ..]
+
+    ;; 6. Run all 36 chains in ascending order (0..35)
+    %wots_inline_even_0
+    %wots_inline_odd(1, 0)
+    %wots_inline_pair(1)
+    %wots_inline_pair(2)
+    %wots_inline_pair(3)
+    %wots_inline_pair(4)
+    %wots_inline_pair(5)
+    %wots_inline_pair(6)
+    %wots_inline_pair(7)
+    %wots_inline_pair(8)
+    %wots_inline_pair(9)
+    %wots_inline_pair(10)
+    %wots_inline_pair(11)
+    %wots_inline_pair(12)
+    %wots_inline_pair(13)
+    %wots_inline_pair(14)
+    %wots_inline_pair(15)
+    %wots_inline_pair(16)
+    %wots_inline_pair(17)
+    pop                             ; pop rel_table
+    pop                             ; pop 0x3a
+    pop                             ; pop 0x28
+    pop                             ; pop 0x27
+    pop                             ; pop lo
+    pop                             ; [ret_pc, ..]
+
+    ;; 7. Hash WOTS_PK leaf (688 bytes at 0x60) and return
+    push WOTS_PK_LEN                ; [688, ret_pc, ..]
+    push LEAF                       ; [0x60, 688, ret_pc, ..]
+    keccak256                       ; [wots_pk, ret_pc, ..]
+    swap1                           ; [ret_pc, wots_pk, ..]
+    jump                            ; [wots_pk, ..]
+
+;;; ----------------------------------------------------------------------------
+;;; COLD PATHS: BAD LENGTH, NON-CANONICAL OFFSET, FALSE RETURN, REVERT ---------
+
+check_bad_len:                      ; []
+    ;; Canonical offset 0xa0, sig_len != 5646: validate ABI bounds before returning false.
+    push 0xc4                       ; [0xc4]
+    calldatasize                    ; [cdsz, 0xc4]
+    lt                              ; [cdsz < 0xc4]
+    jumpi @do_revert                ; []
+    push 0xa4                       ; [0xa4]
+    calldataload                    ; [sig_len]
+    push 0xc4                       ; [0xc4, sig_len]
+    calldatasize                    ; [cdsz, 0xc4, sig_len]
+    sub                             ; [avail, sig_len]
+    lt                              ; [avail < sig_len]
+    jumpi @do_revert                ; []
+    jump @return_false              ; []
+
+noncanon_off:                       ; []
+    ;; Non-canonical sig_offset != 0xa0: validate full ABI head + selector + bounds.
+    push 0xa4                       ; [0xa4]
+    calldatasize                    ; [cdsz, 0xa4]
+    lt                              ; [cdsz < 0xa4]
+    jumpi @do_revert                ; []
+    push 0                          ; [0]
+    calldataload                    ; [w0]
+    push 224                        ; [224, w0]
+    shr                             ; [sel]
+    push selector("verify(bytes32,bytes32,bytes32,bytes32,bytes)")
+    sub                             ; [diff]
+    jumpi @do_revert                ; []
+
+    ;; Validate sig_off <= calldatasize - 0x24
+    push 0x84                       ; [0x84]
+    calldataload                    ; [sig_off]
+    push 0x24                       ; [0x24, sig_off]
+    calldatasize                    ; [cdsz, 0x24, sig_off]
+    sub                             ; [max_off, sig_off]
+    dup2                            ; [sig_off, max_off, sig_off]
+    gt                              ; [sig_off > max_off, sig_off]
+    jumpi @do_revert                ; [sig_off]
+
+    ;; len_ptr = 4 + sig_off; data_ptr = 32 + len_ptr
+    push 4                          ; [4, sig_off]
+    add                             ; [len_ptr]
+    dup1                            ; [len_ptr, len_ptr]
+    calldataload                    ; [sig_len, len_ptr]
+    swap1                           ; [len_ptr, sig_len]
+    push 32                         ; [32, len_ptr, sig_len]
+    add                             ; [data_ptr, sig_len]
+
+    ;; Validate sig_len <= calldatasize - data_ptr
+    dup1                            ; [data_ptr, data_ptr, sig_len]
+    calldatasize                    ; [cdsz, data_ptr, data_ptr, sig_len]
+    sub                             ; [avail, data_ptr, sig_len]
+    dup3                            ; [sig_len, avail, data_ptr, sig_len]
+    gt                              ; [sig_len > avail, data_ptr, sig_len]
+    jumpi @do_revert                ; [data_ptr, sig_len]
+
+    ;; Reject wrong length without reverting
+    swap1                           ; [sig_len, data_ptr]
+    push SIG_LEN                    ; [5646, sig_len, data_ptr]
+    sub                             ; [diff, data_ptr]
+    jumpi @return_false             ; [data_ptr]
+
+    ;; Re-encode canonical calldata at mem[0x00..] and staticcall self
+    push 0x84                       ; [0x84, data_ptr]
+    push 0                          ; [0, 0x84, data_ptr]
+    push 0                          ; [0, 0, 0x84, data_ptr]
+    calldatacopy                    ; [data_ptr]
+    push 0xa0                       ; [0xa0, data_ptr]
+    push 0x84                       ; [0x84, 0xa0, data_ptr]
+    mstore                          ; [data_ptr]
+    push SIG_LEN                    ; [5646, data_ptr]
+    push 0xa4                       ; [0xa4, 5646, data_ptr]
+    mstore                          ; [data_ptr]
+    push SIG_LEN                    ; [5646, data_ptr]
+    swap1                           ; [data_ptr, 5646]
+    push SIG_CD_OFF                 ; [0xc4, data_ptr, 5646]
+    calldatacopy                    ; []
+    push 32                         ; [32]
+    push 0                          ; [0, 32]
+    push SIG_CD_OFF + SIG_LEN       ; [inSize, 0, 32]
+    push 0                          ; [0, inSize, 0, 32]
+    address                         ; [self, 0, inSize, 0, 32]
+    gas                             ; [gas, self, 0, inSize, 0, 32]
+    staticcall                      ; [ok]
+    iszero                          ; [!ok]
+    jumpi @do_revert                ; []
+    push 32                         ; [32]
+    push 0                          ; [0, 32]
+    return                          ; []
+
+return_false:                       ; [..]
+    push 0                          ; [0, ..]
+    push 0                          ; [0, 0, ..]
+    mstore                          ; [..]
+    push 32                         ; [32, ..]
+    push 0                          ; [0, 32, ..]
+    return                          ; [..]
+
+do_revert:                          ; [..]
+    push 0                          ; [0, ..]
+    push 0                          ; [0, 0, ..]
+    revert                          ; [..]

@@ -1,0 +1,25 @@
+warning: Git tree '/home/matesoos/development/hevm' is dirty
+evaluation warning: stdenv.isDarwin is deprecated, use stdenv.hostPlatform.isDarwin instead
+evaluation warning: stdenv.isLinux is deprecated, use stdenv.hostPlatform.isLinux instead
+hevm: done explore A 2.5s | paths 9 | partial 0
+hevm: done explore B 2.6s | paths 10 | partial 0
+hevm: done build-pairs 1.5s | toCheck 24
+hevm: check-pairs  7/24 | paths      0 (    0 partial) | SMT       7 done,   2 solving,   3 queued | hottest | tasks      0,   5 busy | 0:30
+hevm: check-pairs  7/24 | paths      0 (    0 partial) | SMT       7 done,   2 solving,   3 queued | hottest | tasks      0,   5 busy | 1:00
+hevm: check-pairs  9/24 | paths      0 (    0 partial) | SMT       9 done,   2 solving,   3 queued | hottest | tasks      0,   5 busy | 1:30
+hevm: check-pairs  9/24 | paths      0 (    0 partial) | SMT       9 done,   2 solving,   3 queued | hottest | tasks      0,   5 busy | 2:00
+hevm: check-pairs  9/24 | paths      0 (    0 partial) | SMT       9 done,   2 solving,   3 queued | hottest | tasks      0,   5 busy | 2:30
+hevm: check-pairs  9/24 | paths      0 (    0 partial) | SMT       9 done,   2 solving,   3 queued | hottest | tasks      0,   5 busy | 3:00
+hevm: check-pairs  9/24 | paths      0 (    0 partial) | SMT       9 done,   2 solving,   3 queued | hottest | tasks      0,   5 busy | 3:30
+hevm: check-pairs  9/24 | paths      0 (    0 partial) | SMT       9 done,   2 solving,   3 queued | hottest | tasks      0,   5 busy | 4:00
+hevm: check-pairs 12/24 | paths      0 (    0 partial) | SMT      12 done,   2 solving,   3 queued | hottest | tasks      0,   5 busy | 4:30
+hevm: check-pairs 20/24 | paths      0 (    0 partial) | SMT      20 done,   2 solving,   2 queued | hottest | tasks      0,   4 busy | 5:00
+hevm: check-pairs 20/24 | paths      0 (    0 partial) | SMT      20 done,   2 solving,   2 queued | hottest | tasks      0,   4 busy | 5:30
+hevm: check-pairs 20/24 | paths      0 (    0 partial) | SMT      20 done,   2 solving,   2 queued | hottest | tasks      0,   4 busy | 6:00
+hevm: check-pairs 23/24 | paths      0 (    0 partial) | SMT      23 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 6:30
+hevm: check-pairs 23/24 | paths      0 (    0 partial) | SMT      24 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 7:00
+hevm: done check-pairs 423.4s | sat 0 | unsat 24 | other 0 | slowest 197.8s
+hevm: done replay 0.0s | validated 0 | notReproducible 0 | cannotReplay 0
+   [32m[PASS][0m Contracts behave equivalently
+
+No discrepancies found

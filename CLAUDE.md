@@ -37,13 +37,14 @@
   `./geas-only.sh CODEFILE TAG` (`HEVM=` to pick the binary) explores one program alone.
 
 ## Next (2026-12-21)
-- digit-sum lemma: extract the WOTS+C digit computation and sum check from both sources (like `gen.py` does for the
-  other stages), prove it, then stub it in `gen2.py` and rerun glue.
-- glue runs: `RTS="-M9g -N3" SOLVERS=3 SMTMEM=4000 T=7200 taskset -c 0-4 ./ab.sh glue TAG --max-mem-arg-split 0`
-  (the user wants at most 5 cores while they work; `taskset` also shrinks hevm's pair pool to 5).
-- bitwuzla's cap is `ulimit -v` (virtual memory): at `SMTMEM=2000` solvers die near 1.4 GB resident and the query
-  comes back `unknown` within seconds. Many fast `unknown`s mean: take a query apart (below).
+- Phase 3: input handling with the whole verifier stubbed (one hash of P, root, m0, m1, signature), on fully
+  symbolic calldata: selector, short calldata, callvalue, non-canonical and overflowing signature offsets, wrong
+  length; geas's self-call with rebuilt calldata.
+- glue runs: `RTS="-M7g -N3" SOLVERS=2 SMTMEM=4000 T=10800 taskset -c 0-4 ./ab.sh gluepre TAG --max-mem-arg-split 0
+  --smt-timeout 1200 --sig "verify(bytes32,bytes32,bytes32,bytes32,bytes memory)" --max-dyn-size 8192`; padsol and
+  padgeas the same with `A=harness/glue.sol.txt B=harness/gluepre.sol.txt` (geas likewise)
+- `--sig` needs `bytes memory`: hevm compiles the signature with solc.
 - taking a query apart: `--smt-debug` dumps `query-N.smt2`; split it by its `; section` comments, rerun bitwuzla by hand
-  under `ulimit -v`, and remove sections until it fits (that found the three assumption blow-ups of 2026-12-21).
-- solvers idle at ~7 MB resident while hevm is busy means hevm is still writing the query text. `perf record -p
-  $(pgrep -x hevm)` on the normal binary shows the kind of work; the profiling build shows where.
+  under `ulimit -v`. Many distinct `keccak!inN` of one length mean the two sides' hash inputs differ: unroll two of
+  them (`define-fun bufN` chains) and diff, as for the FORS and chain stub inputs on 2026-12-21.
+- bitwuzla's cap is `ulimit -v` (virtual memory): at `SMTMEM=2000` solvers die near 1.4 GB resident.

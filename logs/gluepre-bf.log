@@ -1,0 +1,73 @@
+warning: Git tree '/home/matesoos/development/hevm' is dirty
+evaluation warning: stdenv.isDarwin is deprecated, use stdenv.hostPlatform.isDarwin instead
+evaluation warning: stdenv.isLinux is deprecated, use stdenv.hostPlatform.isLinux instead
+hevm: done explore A 2.4s | paths 10 | partial 0
+hevm: done explore B 0.8s | paths 9 | partial 0
+hevm: done build-pairs 4.1s | toCheck 49
+hevm: check-pairs 14/49 | paths      0 (    0 partial) | SMT      14 done,   2 solving,   3 queued | hottest | tasks      0,   5 busy | 0:30
+hevm: check-pairs 14/49 | paths      0 (    0 partial) | SMT      14 done,   2 solving,   3 queued | hottest | tasks      0,   5 busy | 1:00
+hevm: check-pairs 14/49 | paths      0 (    0 partial) | SMT      14 done,   2 solving,   3 queued | hottest | tasks      0,   5 busy | 1:30
+hevm: check-pairs 16/49 | paths      0 (    0 partial) | SMT      16 done,   2 solving,   3 queued | hottest | tasks      0,   5 busy | 2:00
+hevm: check-pairs 16/49 | paths      0 (    0 partial) | SMT      16 done,   2 solving,   3 queued | hottest | tasks      0,   5 busy | 2:30
+hevm: check-pairs 16/49 | paths      0 (    0 partial) | SMT      16 done,   2 solving,   3 queued | hottest | tasks      0,   5 busy | 3:00
+hevm: check-pairs 38/49 | paths      0 (    0 partial) | SMT      38 done,   2 solving,   0 queued | hottest | tasks      0,   5 busy | 3:30
+hevm: check-pairs 43/49 | paths      0 (    0 partial) | SMT      43 done,   2 solving,   3 queued | hottest | tasks      0,   5 busy | 4:00
+hevm: check-pairs 44/49 | paths      0 (    0 partial) | SMT      44 done,   2 solving,   3 queued | hottest | tasks      0,   5 busy | 4:30
+hevm: check-pairs 44/49 | paths      0 (    0 partial) | SMT      44 done,   2 solving,   3 queued | hottest | tasks      0,   5 busy | 5:00
+hevm: check-pairs 45/49 | paths      0 (    0 partial) | SMT      45 done,   2 solving,   2 queued | hottest | tasks      0,   4 busy | 5:30
+hevm: check-pairs 45/49 | paths      0 (    0 partial) | SMT      45 done,   2 solving,   2 queued | hottest | tasks      0,   4 busy | 6:00
+hevm: check-pairs 45/49 | paths      0 (    0 partial) | SMT      45 done,   2 solving,   2 queued | hottest | tasks      0,   4 busy | 6:30
+hevm: check-pairs 45/49 | paths      0 (    0 partial) | SMT      45 done,   2 solving,   2 queued | hottest | tasks      0,   4 busy | 7:00
+hevm: check-pairs 45/49 | paths      0 (    0 partial) | SMT      45 done,   2 solving,   2 queued | hottest | tasks      0,   4 busy | 7:30
+hevm: check-pairs 45/49 | paths      0 (    0 partial) | SMT      45 done,   2 solving,   2 queued | hottest | tasks      0,   4 busy | 8:00
+hevm: check-pairs 46/49 | paths      0 (    0 partial) | SMT      46 done,   2 solving,   1 queued | hottest | tasks      0,   3 busy | 8:30
+hevm: check-pairs 46/49 | paths      0 (    0 partial) | SMT      46 done,   2 solving,   1 queued | hottest | tasks      0,   3 busy | 9:00
+hevm: check-pairs 46/49 | paths      0 (    0 partial) | SMT      46 done,   2 solving,   1 queued | hottest | tasks      0,   3 busy | 9:30
+hevm: check-pairs 46/49 | paths      0 (    0 partial) | SMT      46 done,   2 solving,   1 queued | hottest | tasks      0,   3 busy | 10:00
+hevm: check-pairs 46/49 | paths      0 (    0 partial) | SMT      46 done,   2 solving,   1 queued | hottest | tasks      0,   3 busy | 10:30
+hevm: check-pairs 46/49 | paths      0 (    0 partial) | SMT      46 done,   2 solving,   1 queued | hottest | tasks      0,   3 busy | 11:00
+hevm: check-pairs 46/49 | paths      0 (    0 partial) | SMT      46 done,   2 solving,   1 queued | hottest | tasks      0,   3 busy | 11:30
+hevm: check-pairs 46/49 | paths      0 (    0 partial) | SMT      46 done,   2 solving,   1 queued | hottest | tasks      0,   3 busy | 12:00
+hevm: check-pairs 47/49 | paths      0 (    0 partial) | SMT      47 done,   2 solving,   0 queued | hottest | tasks      0,   2 busy | 12:30
+hevm: check-pairs 48/49 | paths      0 (    0 partial) | SMT      48 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 13:00
+hevm: check-pairs 48/49 | paths      0 (    0 partial) | SMT      48 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 13:30
+hevm: check-pairs 48/49 | paths      0 (    0 partial) | SMT      48 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 14:00
+hevm: check-pairs 48/49 | paths      0 (    0 partial) | SMT      48 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 14:30
+hevm: check-pairs 48/49 | paths      0 (    0 partial) | SMT      48 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 15:00
+hevm: check-pairs 48/49 | paths      0 (    0 partial) | SMT      48 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 15:30
+hevm: check-pairs 48/49 | paths      0 (    0 partial) | SMT      48 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 16:00
+hevm: check-pairs 48/49 | paths      0 (    0 partial) | SMT      49 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 16:30
+hevm: check-pairs 48/49 | paths      0 (    0 partial) | SMT      49 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 17:00
+hevm: check-pairs 48/49 | paths      0 (    0 partial) | SMT      49 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 17:30
+hevm: check-pairs 48/49 | paths      0 (    0 partial) | SMT      49 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 18:00
+hevm: check-pairs 48/49 | paths      0 (    0 partial) | SMT      49 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 18:30
+hevm: check-pairs 48/49 | paths      0 (    0 partial) | SMT      49 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 19:00
+hevm: check-pairs 48/49 | paths      0 (    0 partial) | SMT      49 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 19:30
+hevm: check-pairs 48/49 | paths      0 (    0 partial) | SMT      49 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 20:00
+hevm: check-pairs 48/49 | paths      0 (    0 partial) | SMT      49 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 20:30
+hevm: check-pairs 48/49 | paths      0 (    0 partial) | SMT      49 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 21:00
+hevm: check-pairs 48/49 | paths      0 (    0 partial) | SMT      49 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 21:30
+hevm: check-pairs 48/49 | paths      0 (    0 partial) | SMT      49 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 22:00
+hevm: check-pairs 48/49 | paths      0 (    0 partial) | SMT      49 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 22:30
+hevm: check-pairs 48/49 | paths      0 (    0 partial) | SMT      49 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 23:00
+hevm: check-pairs 48/49 | paths      0 (    0 partial) | SMT      49 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 23:30
+hevm: check-pairs 48/49 | paths      0 (    0 partial) | SMT      49 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 24:00
+hevm: check-pairs 48/49 | paths      0 (    0 partial) | SMT      49 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 24:30
+hevm: check-pairs 48/49 | paths      0 (    0 partial) | SMT      49 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 25:00
+hevm: check-pairs 48/49 | paths      0 (    0 partial) | SMT      49 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 25:30
+hevm: check-pairs 48/49 | paths      0 (    0 partial) | SMT      49 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 26:00
+hevm: check-pairs 48/49 | paths      0 (    0 partial) | SMT      49 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 26:30
+hevm: check-pairs 48/49 | paths      0 (    0 partial) | SMT      49 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 27:00
+hevm: check-pairs 48/49 | paths      0 (    0 partial) | SMT      49 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 27:30
+hevm: check-pairs 48/49 | paths      0 (    0 partial) | SMT      49 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 28:00
+hevm: check-pairs 48/49 | paths      0 (    0 partial) | SMT      49 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 28:30
+hevm: check-pairs 48/49 | paths      0 (    0 partial) | SMT      49 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 29:00
+hevm: check-pairs 48/49 | paths      0 (    0 partial) | SMT      49 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 29:30
+hevm: check-pairs 48/49 | paths      0 (    0 partial) | SMT      49 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 30:00
+hevm: check-pairs 48/49 | paths      0 (    0 partial) | SMT      49 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 30:30
+hevm: check-pairs 48/49 | paths      0 (    0 partial) | SMT      49 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 31:00
+hevm: done check-pairs 1865.6s | sat 0 | unsat 49 | other 0 | slowest 908.7s
+hevm: done replay 0.0s | validated 0 | notReproducible 0 | cannotReplay 0
+   [32m[PASS][0m Contracts behave equivalently
+
+No discrepancies found

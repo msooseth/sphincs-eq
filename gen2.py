@@ -1,4 +1,4 @@
-# Generates harness/glue.{sol,eas}: the verifiers with chain ladder, FORS tree bodies and path bodies replaced
+# Generates harness/glue{,pre}.{sol,eas}: the verifiers with chain ladder, FORS tree bodies and path bodies replaced
 # by identical stubs (keccak of everything the stage reads), for the glue proof. Usage: python3 -I gen2.py
 import os, re
 
@@ -221,7 +221,18 @@ eas = eas[:e1 - 1] + [f"""
 }}
 """] + eas[e1 - 1:]
 
+# gluepre: both return false early on nonzero padding of P or m1, which their final checks reject
+i = next(k for k, l in enumerate(sol) if "if iszero(eq(sig.length, 5646))" in l)
+indent = re.match(r"\s*", sol[i]).group(0)
+sol_pre = sol[:i + 1] + [indent + "if or(shl(144, P), shl(32, m1)) { mstore(0, 0) return(0, 32) }"] + sol[i + 1:]
+i = next(k for k, l in enumerate(eas) if l.split(";")[0].strip() == "push SIG_CD_OFF"
+         and eas[k + 1].split(";")[0].strip() == "calldataload" and "[R]" in eas[k + 1])
+eas_pre = eas[:i] + [f"    {op}" for op in
+                     ["push 0x64", "calldataload", "push 32", "shl", "push 0x04", "calldataload", "push 144", "shl",
+                      "or", "jumpi @return_false"]] + eas[i:]
+
 os.makedirs(OUT, exist_ok=True)
-open(os.path.join(OUT, "glue.sol"), "w").write("\n".join(sol) + "\n")
-open(os.path.join(OUT, "glue.eas"), "w").write("\n".join(eas) + "\n")
+for name, sl, el in [("glue", sol, eas), ("gluepre", sol_pre, eas_pre)]:
+    open(os.path.join(OUT, name + ".sol"), "w").write("\n".join(sl) + "\n")
+    open(os.path.join(OUT, name + ".eas"), "w").write("\n".join(el) + "\n")
 print("ok")
