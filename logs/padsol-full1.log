@@ -1,0 +1,21 @@
+warning: Git tree '/home/matesoos/development/hevm' is dirty
+evaluation warning: stdenv.isDarwin is deprecated, use stdenv.hostPlatform.isDarwin instead
+evaluation warning: stdenv.isLinux is deprecated, use stdenv.hostPlatform.isLinux instead
+hevm: done explore A 2.9s | paths 13 | partial 0
+hevm: done explore B 3.0s | paths 14 | partial 0
+hevm: done build-pairs 2.2s | toCheck 28
+hevm: check-pairs  9/28 | paths      0 (    0 partial) | SMT       9 done,   1 solving,   4 queued | hottest | tasks      0,  12 busy | 0:30
+hevm: check-pairs 13/28 | paths      0 (    0 partial) | SMT      13 done,   1 solving,  11 queued | hottest | tasks      0,  12 busy | 1:00
+hevm: check-pairs 15/28 | paths      0 (    0 partial) | SMT      15 done,   1 solving,  11 queued | hottest | tasks      0,  12 busy | 1:30
+hevm: check-pairs 19/28 | paths      0 (    0 partial) | SMT      19 done,   1 solving,   8 queued | hottest | tasks      0,   9 busy | 2:00
+hevm: check-pairs 20/28 | paths      0 (    0 partial) | SMT      20 done,   1 solving,   7 queued | hottest | tasks      0,   8 busy | 2:30
+hevm: check-pairs 22/28 | paths      0 (    0 partial) | SMT      23 done,   1 solving,   5 queued | hottest | tasks      0,   6 busy | 3:00
+hevm: check-pairs 24/28 | paths      0 (    0 partial) | SMT      25 done,   1 solving,   3 queued | hottest | tasks      0,   4 busy | 3:30
+hevm: check-pairs 27/28 | paths      0 (    0 partial) | SMT      28 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 4:00
+hevm: check-pairs 27/28 | paths      0 (    0 partial) | SMT      28 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 4:30
+hevm: check-pairs 27/28 | paths      0 (    0 partial) | SMT      28 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 5:00
+hevm: done check-pairs 298.3s | sat 0 | unsat 28 | other 0 | slowest 74.8s
+hevm: done replay 0.0s | validated 0 | notReproducible 0 | cannotReplay 0
+   [32m[PASS][0m Contracts behave equivalently
+
+No discrepancies found

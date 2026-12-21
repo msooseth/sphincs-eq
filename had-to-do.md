@@ -77,3 +77,9 @@
 - Reading a byte through a copy with a symbolic source offset (`src/EVM/Expr.hs`): now reads the source.
 - glue: QED on canonical calldata, with the padding check prepended to both sides and two small lemmas that it
   changes nothing (README Phase 2).
+- Overwritten bytes (`src/EVM/Expr.hs`): a word written at a constant offset now zeroes the bytes it hides in the
+  constant buffer below, so solc's free-memory pointer, overwritten by the stub, no longer kept two hash inputs apart.
+- Glue on any calldata (`src/EVM/Expr.hs`, `src/EVM/Keccak.hs`, `src/EVM/Equivalence.hs`): comparisons with a
+  constant decided by the path conditions' bounds (hevm's overflow clamp of copy offsets, 23,000 copies in one query);
+  bounds through `x - c`; a byte of a word read at a symbolic offset is that byte's read; a byte of an `or` whose
+  other side is masked to zero there; the check that two paths can both be taken capped at the branch timeout.

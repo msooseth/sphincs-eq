@@ -1,0 +1,36 @@
+warning: Git tree '/home/matesoos/development/hevm' is dirty
+evaluation warning: stdenv.isDarwin is deprecated, use stdenv.hostPlatform.isDarwin instead
+evaluation warning: stdenv.isLinux is deprecated, use stdenv.hostPlatform.isLinux instead
+hevm: done explore A 1.6s | paths 19 | partial 0
+hevm: done explore B 1.6s | paths 21 | partial 0
+hevm: done build-pairs 2.0s | toCheck 44
+hevm: check-pairs  8/44 | paths      0 (    0 partial) | SMT       8 done,   1 solving,   8 queued | hottest | tasks      0,  12 busy | 0:30
+hevm: check-pairs  9/44 | paths      0 (    0 partial) | SMT       9 done,   1 solving,  11 queued | hottest | tasks      0,  12 busy | 1:00
+hevm: check-pairs 11/44 | paths      0 (    0 partial) | SMT      11 done,   1 solving,  11 queued | hottest | tasks      0,  12 busy | 1:30
+hevm: check-pairs 12/44 | paths      0 (    0 partial) | SMT      12 done,   1 solving,  11 queued | hottest | tasks      0,  12 busy | 2:00
+hevm: check-pairs 14/44 | paths      0 (    0 partial) | SMT      14 done,   1 solving,  11 queued | hottest | tasks      0,  12 busy | 2:30
+hevm: check-pairs 15/44 | paths      0 (    0 partial) | SMT      15 done,   1 solving,  11 queued | hottest | tasks      0,  12 busy | 3:00
+hevm: check-pairs 17/44 | paths      0 (    0 partial) | SMT      17 done,   1 solving,  11 queued | hottest | tasks      0,  12 busy | 3:30
+hevm: check-pairs 18/44 | paths      0 (    0 partial) | SMT      18 done,   1 solving,  11 queued | hottest | tasks      0,  12 busy | 4:00
+hevm: check-pairs 27/44 | paths      0 (    0 partial) | SMT      27 done,   1 solving,   5 queued | hottest | tasks      0,  12 busy | 4:30
+hevm: check-pairs 29/44 | paths      0 (    0 partial) | SMT      29 done,   1 solving,  11 queued | hottest | tasks      0,  12 busy | 5:00
+hevm: check-pairs 35/44 | paths      0 (    0 partial) | SMT      36 done,   1 solving,   8 queued | hottest | tasks      0,   9 busy | 5:30
+hevm: check-pairs 37/44 | paths      0 (    0 partial) | SMT      38 done,   1 solving,   6 queued | hottest | tasks      0,   7 busy | 6:00
+hevm: check-pairs 40/44 | paths      0 (    0 partial) | SMT      42 done,   1 solving,   3 queued | hottest | tasks      0,   4 busy | 6:30
+hevm: check-pairs 43/44 | paths      0 (    0 partial) | SMT      45 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 7:00
+hevm: check-pairs 43/44 | paths      0 (    0 partial) | SMT      45 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 7:30
+hevm: check-pairs 43/44 | paths      0 (    0 partial) | SMT      45 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 8:00
+hevm: check-pairs 43/44 | paths      0 (    0 partial) | SMT      45 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 8:30
+hevm: check-pairs 43/44 | paths      0 (    0 partial) | SMT      45 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 9:00
+hevm: check-pairs 43/44 | paths      0 (    0 partial) | SMT      45 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 9:30
+hevm: check-pairs 43/44 | paths      0 (    0 partial) | SMT      45 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 10:00
+hevm: check-pairs 43/44 | paths      0 (    0 partial) | SMT      45 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 10:30
+hevm: check-pairs 43/44 | paths      0 (    0 partial) | SMT      45 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 11:00
+hevm: check-pairs 43/44 | paths      0 (    0 partial) | SMT      45 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 11:30
+hevm: check-pairs 43/44 | paths      0 (    0 partial) | SMT      45 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 12:00
+hevm: check-pairs 43/44 | paths      0 (    0 partial) | SMT      45 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 12:30
+hevm: done check-pairs 762.6s | sat 0 | unsat 44 | other 0 | slowest 371.3s
+hevm: done replay 0.0s | validated 0 | notReproducible 0 | cannotReplay 0
+   [32m[PASS][0m Contracts behave equivalently
+
+No discrepancies found

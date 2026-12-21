@@ -37,4 +37,6 @@ for run in sys.argv[1:]:
         if ends:
             total = str(round(float(re.search(r'"t":([\d.eE+-]+)', ends[-1]).group(1))))
     name = run.split("-", 1)[0]
+    if run.split("-", 1)[1].startswith("full"):
+        name += ", any calldata"
     print(f"| {name} | {pa} / {pb} | {pairs} | {total} s | {cp} s | {slow} s | {res} |")
