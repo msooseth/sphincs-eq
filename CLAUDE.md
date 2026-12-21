@@ -47,5 +47,6 @@
 - `--sig` needs `bytes memory`: hevm compiles the signature with solc.
 - taking a query apart: `--smt-debug` dumps `query-N.smt2`; split it by its `; section` comments, rerun bitwuzla by hand
   under `ulimit -v`. Many distinct `keccak!inN` of one length mean the two sides' hash inputs differ: unroll two of
-  them (`define-fun bufN` chains) and diff, as for the FORS and chain stub inputs on 2026-12-21.
+  them (`define-fun bufN` chains) and diff, as for the FORS and chain stub inputs on 2026-12-21:
+  `python3 -I prof/bufchain.py QUERY.smt2 LEN [N]`, or `exec` it and call `chain("bufN")` by hand.
 - bitwuzla's cap is `ulimit -v` (virtual memory): at `SMTMEM=2000` solvers die near 1.4 GB resident.
