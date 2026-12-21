@@ -209,6 +209,45 @@ for name, fn, at, bits in [("path5a", "path5", 3838, 5), ("path5b", "path5", 458
 """,
     )
 
+# WOTS+C digit-sum check, copied from both sources. cd: 0x00 digits. Returns ok (Sol) / 0 or 1 (geas).
+i = next(k for k, l in enumerate(sol) if "let d := shr(112, digits)" in l)
+j = next(k for k in range(i, len(sol)) if "ok := eq(" in sol[k])
+SOL_SUM = "\n".join(sol[i:j + 1])
+i = next(k for k, l in enumerate(eas) if "SWAR digit sum check" in l or "Split digits into lo" in l)
+j = next(k for k in range(i, len(eas)) if eas[k].strip().startswith("jumpi @return_false"))
+EAS_SUM = "\n".join(eas[i + 1:j])
+H["digitsum"] = (
+    f"""
+            let digits := calldataload(0)
+            let ok
+            {{
+{SOL_SUM}
+            }}
+            mstore(0, ok)
+            return(0, 0x20)
+""",
+    f"""
+    push 0
+    push 0
+    calldataload                    ; [digits, sig_off]
+{EAS_SUM}
+    jumpi @bad
+    push 1
+    push 0
+    mstore
+    push 0x20
+    push 0
+    return
+bad:
+    push 0
+    push 0
+    mstore
+    push 0x20
+    push 0
+    return
+""",
+)
+
 # chain with the digit fixed to N (one path per side), for timing.
 for n in range(16):
     sb, eb = H["chain"]

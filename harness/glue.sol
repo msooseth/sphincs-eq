@@ -58,10 +58,8 @@ contract LeanSphincs {
                 mstore(0x68, or(base, 0x1000000000000000000000000))
                 mstore(0x08, base)
                 {
-                    let d := shr(112, digits)
-                    d := add(and(d, 0xf0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f), and(shr(4, d), 0xf0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f))
-                    d := add(and(d, 0xff00ff00ff00ff00ff00ff00ff00ff00ff), and(shr(8, d), 0xff00ff00ff00ff00ff00ff00ff00ff00ff))
-                    ok := eq(and(shr(128, mul(d, 0x100010001000100010001000100010001)), 0xffff), 340)
+                    mstore(0x1000, digits)
+                    ok := iszero(and(keccak256(0x1000, 0x20), 1))
                 }
                 {
                     mstore(0x23, 0x0)

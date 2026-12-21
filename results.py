@@ -1,5 +1,5 @@
 # Prints the README "Results" table from logs/NAME-TAG.log. Usage: python3 -I results.py NAME-TAG...
-import os, re, sys
+import json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -18,6 +18,10 @@ for run in sys.argv[1:]:
     pairs = grab(r"done build-pairs [\d.]+s \| toCheck (\d+)", t)
     cp = grab(r"done check-pairs ([\d.]+)s", t)
     slow = grab(r"slowest ([\d.]+)s", t)
+    if slow == "?":
+        evs = [json.loads(l) for l in open(os.path.join(HERE, "logs", run + ".jsonl"))]
+        secs = [e["secs"] for e in evs if e.get("ev") == "query-end"]
+        slow = f"{max(secs):.1f}" if secs else "?"
     if "No discrepancies found" in t:
         res = "🟢 QED"
     elif "Heap exhausted" in t:

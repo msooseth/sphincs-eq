@@ -1,10 +1,10 @@
-# Generates stub/LeanSphincs.{sol,eas}: the verifiers with chain ladder, FORS tree bodies and path bodies replaced
+# Generates harness/glue.{sol,eas}: the verifiers with chain ladder, FORS tree bodies and path bodies replaced
 # by identical stubs (keccak of everything the stage reads), for the glue proof. Usage: python3 -I gen2.py
 import os, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "..", "lean-sphincs", "evm")
-OUT = os.path.join(HERE, "stub")
+OUT = os.path.join(HERE, "harness")
 
 MASK18 = ((1 << 144) - 1) << 112
 P8 = ((1 << 64) - 1) << 192
@@ -136,6 +136,33 @@ for name, height in [("path5", 5), ("path18", 18)]:
 {GEAS_JUNK}
 """)
 
+# Digit-sum check (proved in gen.py's digitsum) becomes one bit of a hash of the digits.
+i = next(k for k, l in enumerate(sol) if "let d := shr(112, digits)" in l)
+j = next(k for k in range(i, len(sol)) if "ok := eq(" in sol[k])
+indent = re.match(r"\s*", sol[i]).group(0)
+sol = sol[:i] + [indent + "mstore(0x1000, digits)", indent + "ok := iszero(and(keccak256(0x1000, 0x20), 1))"] + sol[j + 1:]
+i = next(k for k, l in enumerate(eas) if "Split digits into lo" in l)
+j = next(k for k in range(i, len(eas)) if eas[k].strip().startswith("jumpi @return_false"))
+eas = eas[:i + 1] + """    dup1
+    push 0x1000
+    mstore
+    push 0x20
+    push 0x1000
+    keccak256
+    push 1
+    and
+    jumpi @return_false
+    push 112
+    shr
+    dup1
+    push MASK_NIBBLE
+    and
+    swap1
+    push 4
+    shr
+    push MASK_NIBBLE
+    and""".splitlines() + eas[j + 1:]
+
 # In the chain macros, the second `byte` through `%inline_chain_ladder` (rel_off, pc, add, jump, ladder) becomes the stub.
 out, k = [], 0
 while k < len(eas):
@@ -195,6 +222,6 @@ eas = eas[:e1 - 1] + [f"""
 """] + eas[e1 - 1:]
 
 os.makedirs(OUT, exist_ok=True)
-open(os.path.join(OUT, "LeanSphincs.sol"), "w").write("\n".join(sol) + "\n")
-open(os.path.join(OUT, "LeanSphincs.eas"), "w").write("\n".join(eas) + "\n")
+open(os.path.join(OUT, "glue.sol"), "w").write("\n".join(sol) + "\n")
+open(os.path.join(OUT, "glue.eas"), "w").write("\n".join(eas) + "\n")
 print("ok")

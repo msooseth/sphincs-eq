@@ -28,8 +28,8 @@ and the memory later stages read. Memory the stage shouldn't read gets different
   `e < 2^5` and the low 64 bits of `base` zero.
 - 🟢 **Merkle path of layer 2** (path18): `path18(h0, e, p, base)` against `%path18(at)`. Assumes `e < 2^18` and the
   low 64 bits of `base` zero.
-- 🔴 **WOTS+C digit-sum check**: the digits of the message hash, and the check that they add up to the target sum.
-  Added after the glue proof showed that this check is what makes its queries hard (see Phase 2).
+- 🟢 **WOTS+C digit-sum check** (digitsum): Solidity's sum of the 36 digits against geas's, both compared with 340,
+  for any digits. Added after the glue proof showed that this check is what makes its queries hard (see Phase 2).
 
 ## Phase 2: glue
 Both full programs with the expensive stages (chain ladder, FORS trees, Merkle paths) replaced by the same stub: a
@@ -95,6 +95,7 @@ Logs of every run: [`logs/`](logs/) (`RUN.log` console, `RUN.jsonl` progress).
 | path5a | 1 / 1 | 1 | 24 s | 23.8 s | 23.7 s | 🟢 QED |
 | path5b | 1 / 1 | 1 | 24 s | 23.9 s | 23.8 s | 🟢 QED |
 | path18 | 1 / 1 | 1 | 258 s | 257.5 s | 257.2 s | 🟢 QED |
+| digitsum | 1 / 2 | 2 | 0 s | 0.1 s | 0.1 s | 🟢 QED |
 
 - A FORS tree takes about 70 s of `hevm`'s own work before its query, then about 105 s in the solver.
 - `chain` with all 272 pairs: 44 s of pair checking on `equiv-perf`, 808 s on main.

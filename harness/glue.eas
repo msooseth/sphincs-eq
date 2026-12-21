@@ -778,39 +778,25 @@ wots:                               ; [..]
     mstore                          ; [digits, ..]
 
     ;; 3. Split digits into lo (odd nibbles) and hi (even nibbles) & check sum == 340
-    push 112                        ; [112, digits, sig_off, ..]
-    shr                             ; [d, sig_off, ..]
-    dup1                            ; [d, d, sig_off, ..]
-    push MASK_NIBBLE                ; [M1, d, d, sig_off, ..]
-    and                             ; [lo, d, sig_off, ..]
-    swap1                           ; [d, lo, sig_off, ..]
-    push 4                          ; [4, d, lo, sig_off, ..]
-    shr                             ; [d>>4, lo, sig_off, ..]
-    push MASK_NIBBLE                ; [M1, d>>4, lo, sig_off, ..]
-    and                             ; [hi, lo, sig_off, ..]
-
-    ;; SWAR digit sum check (must equal T_SUM = 340)
-    dup2                            ; [lo, hi, lo, sig_off, ..]
-    dup2                            ; [hi, lo, hi, lo, sig_off, ..]
-    add                             ; [a, hi, lo, sig_off, ..]
-    dup1                            ; [a, a, hi, lo, sig_off, ..]
-    push MASK_BYTE                  ; [M2, a, a, hi, lo, sig_off, ..]
-    and                             ; [a0, a, hi, lo, sig_off, ..]
-    swap1                           ; [a, a0, hi, lo, sig_off, ..]
-    push 8                          ; [8, a, a0, hi, lo, sig_off, ..]
-    shr                             ; [a>>8, a0, hi, lo, sig_off, ..]
-    push MASK_BYTE                  ; [M2, a>>8, a0, hi, lo, sig_off, ..]
-    and                             ; [a1, a0, hi, lo, sig_off, ..]
-    add                             ; [b, hi, lo, sig_off, ..]
-    push MUL_SUM16                  ; [MUL, b, hi, lo, sig_off, ..]
-    mul                             ; [prod, hi, lo, sig_off, ..]
-    push 128                        ; [128, prod, hi, lo, sig_off, ..]
-    shr                             ; [sum_hi, hi, lo, sig_off, ..]
-    push 0xffff                     ; [0xffff, sum_hi, hi, lo, sig_off, ..]
-    and                             ; [sum, hi, lo, sig_off, ..]
-    push T_SUM                      ; [340, sum, hi, lo, sig_off, ..]
-    sub                             ; [diff, hi, lo, sig_off, ..]
-    jumpi @return_false             ; [hi, lo, sig_off, ..]
+    dup1
+    push 0x1000
+    mstore
+    push 0x20
+    push 0x1000
+    keccak256
+    push 1
+    and
+    jumpi @return_false
+    push 112
+    shr
+    dup1
+    push MASK_NIBBLE
+    and
+    swap1
+    push 4
+    shr
+    push MASK_NIBBLE
+    and
 
     ;; 4. Copy 648 bytes of WOTS chain starts into memory buffer WOTS_BUF (0x320)
     swap2                           ; [sig_off, lo, hi, ..]
