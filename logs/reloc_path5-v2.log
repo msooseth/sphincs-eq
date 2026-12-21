@@ -1,0 +1,11 @@
+error (ignored): error: SQLite database '/home/matesoos/.cache/nix/eval-cache-v5/6a76f16b681bdfc1e03ef33cc7ae65392202ac8561e802216a8f9e8868502ed0.sqlite' is busy
+evaluation warning: stdenv.isDarwin is deprecated, use stdenv.hostPlatform.isDarwin instead
+evaluation warning: stdenv.isLinux is deprecated, use stdenv.hostPlatform.isLinux instead
+hevm: done explore A 0.0s | paths 2 | partial 0
+hevm: done explore B 0.0s | paths 3 | partial 0
+hevm: done build-pairs 0.0s | toCheck 5
+hevm: done check-pairs 0.3s | sat 0 | unsat 5 | other 0
+hevm: done replay 0.0s | validated 0 | notReproducible 0 | cannotReplay 0
+   [32m[PASS][0m Contracts behave equivalently
+
+No discrepancies found
