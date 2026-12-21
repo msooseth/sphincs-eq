@@ -36,12 +36,14 @@
   --eventlog-flush-interval=1`, then `ghc-events show X.eventlog > X.txt; python3 -I ccs.py X.txt 3`.
   `./geas-only.sh CODEFILE TAG` (`HEVM=` to pick the binary) explores one program alone.
 
-## Next (2026-12-15)
-- glue: rerun with `RTS=-M9g SOLVERS=3 SMTMEM=4000 T=5400 ./ab.sh glue TAG --max-mem-arg-split 0` (last run, `s3m4`,
-  was stopped at ~41 queries with no unknowns). hevm reaches ~7.5 GB on glue.
+## Next (2026-12-21)
+- digit-sum lemma: extract the WOTS+C digit computation and sum check from both sources (like `gen.py` does for the
+  other stages), prove it, then stub it in `gen2.py` and rerun glue.
+- glue runs: `RTS="-M9g -N3" SOLVERS=3 SMTMEM=4000 T=7200 taskset -c 0-4 ./ab.sh glue TAG --max-mem-arg-split 0`
+  (the user wants at most 5 cores while they work; `taskset` also shrinks hevm's pair pool to 5).
 - bitwuzla's cap is `ulimit -v` (virtual memory): at `SMTMEM=2000` solvers die near 1.4 GB resident and the query
-  comes back `unknown` within seconds. Many fast `unknown`s mean: raise `SMTMEM`.
-- solvers idle at ~7 MB resident while hevm is busy means hevm is still writing the query text (it is built lazily
-  while sent). `perf record -p $(pgrep -x hevm)` on the normal binary shows what kind of work it is (e.g. `++` with
-  `threadStackOverflow` = a left-nested append); the profiling build shows where.
-- hevm suite + eq-fuzz not yet run on `equiv-perf`.
+  comes back `unknown` within seconds. Many fast `unknown`s mean: take a query apart (below).
+- taking a query apart: `--smt-debug` dumps `query-N.smt2`; split it by its `; section` comments, rerun bitwuzla by hand
+  under `ulimit -v`, and remove sections until it fits (that found the three assumption blow-ups of 2026-12-21).
+- solvers idle at ~7 MB resident while hevm is busy means hevm is still writing the query text. `perf record -p
+  $(pgrep -x hevm)` on the normal binary shows the kind of work; the profiling build shows where.

@@ -56,4 +56,16 @@
   assumption props kept the solvers waiting for the query text; now linear.
 - Abstract arithmetic: terms were sorted by a node count that walked each term as a tree (80% of the time); now by
   height, computed once per shared node.
-- (in progress) glue: queries now reach the solvers; needs `--smt-memory 4000` (bitwuzla dies at 2000)
+- Keccak distance (`src/EVM/Keccak.hs`): every two keccak results were assumed at least 256 apart, two 256-bit
+  subtractions per pair, ~6,700 pairs on a glue query. Only storage slots need it; now the default, with
+  `--keccak-distance-all` for every pair.
+- Read assumptions (`src/EVM/SMT.hs`): "calldata past its end reads as zero" was a 256-bit comparison per byte read at a
+  symbolic offset (9,046 per glue query). Now one subtraction per read and a comparison with a constant per byte.
+- Keccak injectivity and congruence (`src/EVM/Keccak.hs`, `src/EVM/SMT.hs`): stated for every pair of keccaks, each
+  comparing the inputs word by word. Now each hash is an uninterpreted function of its input words, with inverse
+  functions back to the length and the words: linear in the number of keccaks. A glue query: 22,543 assertions, now
+  10,429.
+- `--smt-debug` printed the props as trees in the query file's comments and ran out of memory on glue queries; such props
+  are now left out.
+- glue: no longer runs bitwuzla out of memory within seconds, but the queries that depend on the digit-sum check are
+  still undecided after 15 minutes at 8 GB (see README Phase 2).
