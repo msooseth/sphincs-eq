@@ -16,15 +16,18 @@ the same bytes, because:
    at the canonical offset ([Signature position](#signature-position)).
 3. The input handling and the glue, with every stage replaced by the same stub on both sides, are equivalent on any
    calldata ([Glue](#glue), [Input handling](#input-handling)).
-4. Putting the real stages back in place of the stubs keeps the two sides equal.
+4. Putting the real stages back in place of the stubs keeps the two sides equal. **Not machine-checked**, and relies on
+   an unproven [assumption](#assumptions).
 
 Steps 1 to 3 are checked by `hevm`; step 4 is argued by hand.
 
 ## Assumptions
+- **Step 4 is argued by hand, not checked by `hevm`, and has a gap.** `hevm` models keccak as injective, so the stubbed
+  proof treats each stage's result as injective in the stage's inputs. The real stages are not: they cut hashes to 18
+  bytes. We assume, without proof, that the glue's agreement never depends on this. Details in
+  [PROOF.md](PROOF.md), Step 4.
 - Keccak is collision-free. Gas is not compared: for a non-canonical signature offset, geas calls itself with `gas()`,
   so it needs more gas than Solidity.
-- Step 4 assumes the glue never relies on the stubs' results being injective in their inputs, which the real stages
-  are not.
 - The Solidity side is checked at the Yul-source level. The stage contracts recompile the Yul functions with the same
   solc and settings, but the deployed bytecode inlines them differently, so solc is trusted for the Solidity side.
 
