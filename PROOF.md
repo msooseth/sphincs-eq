@@ -1,7 +1,7 @@
 # Why the two verifiers agree
 
 **Claim.** For every calldata and call value, the runtime code of `LeanSphincs.sol` (solc 0.8.33) and of
-`LeanSphincs.eas` (geas) either both revert, or both return, with the same bytes. Gas is not compared, and keccak is
+`LeanSphincs.eas` (geas), both at the commits [below](#versions), either both revert, or both return, with the same bytes. Gas is not compared, and keccak is
 assumed collision-free on 256-bit outputs.
 
 Each step below was checked with `hevm equivalence`, except where marked **by hand**. The runs, their logs and their
@@ -21,7 +21,7 @@ Both verifiers have the same shape:
    - `path5`, `path18`: the Merkle path of one hypertree layer, 3 calls;
    - the WOTS+C digit-sum check, once per layer.
 
-## Step 1: each stage, on both sides (Phase 1)
+## Step 1: each stage, on both sides
 For each stage, a test contract per side runs the stage's original source text on symbolic inputs: the Yul function
 on the Solidity side, the macro on the geas side. hevm proves both return the same result and leave the same values in
 the memory the glue reads afterwards (`P` and the address, `mem[0, 0x28)`). The memory the stage must not read holds
@@ -41,7 +41,7 @@ Solidity's `fors`, `path5` and `path18` read it at the offset the caller gave. `
 three, a contract running the stage at a symbolic position `p`, against one that copies the same bytes to `0xc4` and
 calls itself, as geas does. hevm proves the two equal for every `p` up to `2^64 - 1` with the stage's bytes inside the
 calldata (**reloc_fors**, **reloc_path5**, **reloc_path18**: QED, under a second each; with the copy one byte off, hevm finds
-the counterexample). Since this holds at Phase 1's own positions too, a Solidity stage at any position equals the
+the counterexample). Since this holds at Step 1's own positions too, a Solidity stage at any position equals the
 geas stage on the same bytes.
 
 **By hand**: solc's ABI decoder for `bytes calldata` rejects offsets above `2^64 - 1` and signatures that end past
@@ -49,7 +49,7 @@ the calldata, `verify` rejects every length but 5646, and every stage reads insi
 relocation lemma's conditions hold at every call. `chain` and the digit-sum check take their inputs as values, not
 from calldata.
 
-## Step 3: the glue and the input handling, with the stages stubbed (Phases 2 and 3)
+## Step 3: the glue and the input handling, with the stages stubbed
 `gen2.py` replaces every stage call, on both sides, by the same stub. The stub hashes everything the stage reads,
 returns that hash in the stage's result, and writes junk, different per side, to the memory the real stage uses as
 scratch. Everything else is the programs' real code, input handling included. On fully symbolic calldata, hevm proves:
@@ -64,7 +64,7 @@ The Solidity stubs also stop with `invalid` when a stage's precondition fails: a
 leaf index out of range. The geas stubs never do. So the equivalence also shows that the glue meets Step 1's
 preconditions at every call.
 
-Phase 3 (`gen3.py`, **inputs**) stubs everything after the input checks. It is subsumed by the glue on any calldata,
+The **inputs** lemma (`gen3.py`) stubs everything after the input checks. It is subsumed by the glue on any calldata,
 but it isolates the input handling and runs in 2 s.
 
 ## Step 4: putting the stages back (by hand)
@@ -93,3 +93,7 @@ dropped halves leave the solver free to pick any value.
 - **hevm and bitwuzla.** The EVM semantics and the SMT encoding, including keccak as an injective function.
 - **Gas and call depth.** For a non-canonical offset, geas calls itself with `gas()`. With too little gas, or at call
   depth 1024, that call fails and geas reverts, where the Solidity verifier would still answer.
+
+## Versions
+lean-sphincs PR 26 at [2dc93d8](https://github.com/ethereum/lean-sphincs/commit/2dc93d8), geas at
+[b2e2b00](https://github.com/fjl/geas/commit/b2e2b00), solc 0.8.33.
