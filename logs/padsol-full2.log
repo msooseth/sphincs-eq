@@ -1,0 +1,28 @@
+hevm: done explore A 3.3s | paths 32 | partial 0
+hevm: done explore B 3.5s | paths 33 | partial 0
+hevm: done build-pairs 19.7s | toCheck 586
+hevm: check-pairs  73/586 | paths      0 (    0 partial) | SMT      73 done,   0 solving,   0 queued | hottest | tasks      0,  12 busy | 0:30
+hevm: check-pairs 167/586 | paths      0 (    0 partial) | SMT     167 done,   0 solving,   0 queued | hottest | tasks      0,  12 busy | 1:00
+hevm: check-pairs 298/586 | paths      0 (    0 partial) | SMT     298 done,   0 solving,   0 queued | hottest | tasks      0,  12 busy | 1:30
+hevm: check-pairs 329/586 | paths      0 (    0 partial) | SMT     329 done,   1 solving,   1 queued | hottest | tasks      0,  12 busy | 2:00
+hevm: check-pairs 347/586 | paths      0 (    0 partial) | SMT     347 done,   1 solving,   6 queued | hottest | tasks      0,  12 busy | 2:30
+hevm: check-pairs 366/586 | paths      0 (    0 partial) | SMT     366 done,   1 solving,   7 queued | hottest | tasks      0,  12 busy | 3:00
+hevm: check-pairs 370/586 | paths      0 (    0 partial) | SMT     370 done,   1 solving,  11 queued | hottest | tasks      0,  12 busy | 3:30
+hevm: check-pairs 375/586 | paths      0 (    0 partial) | SMT     375 done,   1 solving,  11 queued | hottest | tasks      0,  12 busy | 4:00
+hevm: check-pairs 382/586 | paths      0 (    0 partial) | SMT     382 done,   1 solving,  11 queued | hottest | tasks      0,  12 busy | 4:30
+hevm: check-pairs 436/586 | paths      0 (    0 partial) | SMT     436 done,   1 solving,   3 queued | hottest | tasks      0,  12 busy | 5:00
+hevm: check-pairs 471/586 | paths      0 (    0 partial) | SMT     471 done,   1 solving,   3 queued | hottest | tasks      0,  12 busy | 5:30
+hevm: check-pairs 491/586 | paths      0 (    0 partial) | SMT     491 done,   1 solving,   1 queued | hottest | tasks      0,  12 busy | 6:00
+hevm: check-pairs 507/586 | paths      0 (    0 partial) | SMT     507 done,   1 solving,   4 queued | hottest | tasks      0,  12 busy | 6:30
+hevm: check-pairs 524/586 | paths      0 (    0 partial) | SMT     524 done,   1 solving,   2 queued | hottest | tasks      0,  12 busy | 7:00
+hevm: check-pairs 538/586 | paths      0 (    0 partial) | SMT     538 done,   1 solving,   0 queued | hottest | tasks      0,  12 busy | 7:30
+hevm: check-pairs 552/586 | paths      0 (    0 partial) | SMT     552 done,   1 solving,   0 queued | hottest | tasks      0,  12 busy | 8:00
+hevm: check-pairs 565/586 | paths      0 (    0 partial) | SMT     566 done,   0 solving,   0 queued | hottest | tasks      0,  12 busy | 8:30
+hevm: check-pairs 580/586 | paths      0 (    0 partial) | SMT     581 done,   0 solving,   0 queued | hottest | tasks      0,   6 busy | 9:00
+hevm: check-pairs 585/586 | paths      0 (    0 partial) | SMT     586 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 9:30
+hevm: check-pairs 585/586 | paths      0 (    0 partial) | SMT     586 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 10:00
+hevm: done check-pairs 588.8s | sat 0 | unsat 586 | other 0 | slowest 75.1s
+hevm: done replay 0.0s | validated 0 | notReproducible 0 | cannotReplay 0
+   [32m[PASS][0m Contracts behave equivalently
+
+No discrepancies found

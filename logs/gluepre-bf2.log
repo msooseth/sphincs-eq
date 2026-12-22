@@ -1,0 +1,15 @@
+hevm: done explore A 3.0s | paths 29 | partial 0
+hevm: done explore B 0.9s | paths 9 | partial 0
+hevm: done build-pairs 15.5s | toCheck 144
+hevm: check-pairs  18/144 | paths      0 (    0 partial) | SMT      18 done,   2 solving,   2 queued | hottest | tasks      0,   5 busy | 0:30
+hevm: check-pairs  31/144 | paths      0 (    0 partial) | SMT      31 done,   2 solving,   2 queued | hottest | tasks      0,   5 busy | 1:00
+hevm: check-pairs  54/144 | paths      0 (    0 partial) | SMT      54 done,   2 solving,   2 queued | hottest | tasks      0,   5 busy | 1:30
+hevm: check-pairs  78/144 | paths      0 (    0 partial) | SMT      78 done,   2 solving,   3 queued | hottest | tasks      0,   5 busy | 2:00
+hevm: check-pairs 101/144 | paths      0 (    0 partial) | SMT     101 done,   2 solving,   2 queued | hottest | tasks      0,   5 busy | 2:30
+hevm: check-pairs 126/144 | paths      0 (    0 partial) | SMT     126 done,   1 solving,   0 queued | hottest | tasks      0,   5 busy | 3:00
+hevm: check-pairs 143/144 | paths      0 (    0 partial) | SMT     143 done,   1 solving,   0 queued | hottest | tasks      0,   1 busy | 3:30
+hevm: done check-pairs 204.2s | sat 0 | unsat 144 | other 0 | slowest 21.2s
+hevm: done replay 0.0s | validated 0 | notReproducible 0 | cannotReplay 0
+   [32m[PASS][0m Contracts behave equivalently
+
+No discrepancies found

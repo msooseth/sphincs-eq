@@ -18,6 +18,7 @@ contract LeanSphincs {
             function fors(t, base, p) -> h {
                 if and(base, 0xffffffffffffffff) { invalid() }
                 if iszero(lt(t, 0x4000)) { invalid() }
+                if or(gt(p, 0xffffffffffffffff), gt(add(p, 198), calldatasize())) { invalid() }
                 mstore(0x1000, and(mload(0), 0xffffffffffffffff000000000000000000000000000000000000000000000000))
                 mstore(0x1020, t)
                 mstore(0x1040, add(base, 0x0))
@@ -213,6 +214,7 @@ contract LeanSphincs {
             function path5(h0, e, p, base) -> h {
                 if and(base, 0xffffffffffffffff) { invalid() }
                 if iszero(lt(e, 0x20)) { invalid() }
+                if or(gt(p, 0xffffffffffffffff), gt(add(p, 90), calldatasize())) { invalid() }
                 mstore(0x1000, and(mload(0), 0xffffffffffffffff000000000000000000000000000000000000000000000000))
                 mstore(0x1020, base)
                 mstore(0x1040, e)
@@ -226,6 +228,7 @@ contract LeanSphincs {
             function path18(h0, e, p, base) -> h {
                 if and(base, 0xffffffffffffffff) { invalid() }
                 if iszero(lt(e, 0x40000)) { invalid() }
+                if or(gt(p, 0xffffffffffffffff), gt(add(p, 324), calldatasize())) { invalid() }
                 mstore(0x1000, and(mload(0), 0xffffffffffffffff000000000000000000000000000000000000000000000000))
                 mstore(0x1020, base)
                 mstore(0x1040, e)

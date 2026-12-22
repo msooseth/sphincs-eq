@@ -44,10 +44,8 @@ calldata (**reloc_fors**, **reloc_path5**, **reloc_path18**: QED, under a second
 the counterexample). Since this holds at Step 1's own positions too, a Solidity stage at any position equals the
 geas stage on the same bytes.
 
-**By hand**: solc's ABI decoder for `bytes calldata` rejects offsets above `2^64 - 1` and signatures that end past
-the calldata, `verify` rejects every length but 5646, and every stage reads inside those 5646 bytes. So the
-relocation lemma's conditions hold at every call. `chain` and the digit-sum check take their inputs as values, not
-from calldata.
+The glue meets the relocation lemma's conditions at every call: the stubs of Step 3 check them. `chain` and the
+digit-sum check take their inputs as values, not from calldata.
 
 ## Step 3: the glue and the input handling, with the stages stubbed
 `gen2.py` replaces every stage call, on both sides, by the same stub. The stub hashes everything the stage reads,
@@ -60,9 +58,17 @@ scratch. Everything else is the programs' real code, input handling included. On
 
 Together: the stubbed programs are equivalent on every calldata.
 
-The Solidity stubs also stop with `invalid` when a stage's precondition fails: a `base` with nonzero low 64 bits, or a
-leaf index out of range. The geas stubs never do. So the equivalence also shows that the glue meets Step 1's
-preconditions at every call.
+The Solidity stubs also stop with `invalid` when a stage's precondition fails: a `base` with nonzero low 64 bits, a
+leaf index out of range, or a signature position above `2^64 - 1` or with the stage's bytes not all inside the calldata.
+The geas stubs never do. So the equivalence also shows that the glue meets the preconditions of Steps 1 and 2 at every
+call.
+
+**Is the position check vacuous?** No. We made it wrong on purpose, the FORS stub demanding 5646 bytes after its position
+instead of 198, and compared with the unchanged geas side:
+- On the concrete calldata in `cd-valid0.txt`, hevm finds a counterexample and confirms it by concrete replay: the
+  Solidity stub hits `invalid` where geas returns 0. With the right check, the two agree on this calldata.
+- On any calldata, 37 of the first 119 queries had a counterexample; we stopped the run there. With the right check,
+  all 264 pairs of **gluepre** and all 586 of **padsol** are QED.
 
 The **inputs** lemma (`gen3.py`) stubs everything after the input checks. It is subsumed by the glue on any calldata,
 but it isolates the input handling and runs in 2 s.

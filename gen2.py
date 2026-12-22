@@ -29,6 +29,11 @@ def replace_sol_body(lines, header, body):
     return lines[:i] + new + lines[j + 1:]
 
 
+# gen4.py's conditions on the signature position p
+def sig_bounds(span):
+    return f"if or(gt(p, 0xffffffffffffffff), gt(add(p, {span}), calldatasize())) {{ invalid() }}"
+
+
 # Sol junk is not(h), geas junk is h + 1: if the glue read either, the two sides would differ.
 SOL_JUNK = "mstore(0x08, not(h)) mstore(0x28, not(h)) mstore(0x3a, not(h))"
 
@@ -46,6 +51,7 @@ fors_bases = "\n".join(f"mstore({hex(0x1040 + 0x20 * z)}, add(base, {hex(z << 32
 sol = replace_sol_body(sol, "function fors(t, base, p) -> h {", f"""
 if and(base, {hex(LOW64)}) {{ invalid() }}
 if iszero(lt(t, 0x4000)) {{ invalid() }}
+{sig_bounds(198)}
 mstore(0x1000, and(mload(0), {hex(P8)}))
 mstore(0x1020, t)
 {fors_bases}
@@ -58,6 +64,7 @@ for name, height in [("path5", 5), ("path18", 18)]:
     sol = replace_sol_body(sol, f"function {name}(h0, e, p, base) -> h {{", f"""
 if and(base, {hex(LOW64)}) {{ invalid() }}
 if iszero(lt(e, {hex(1 << height)})) {{ invalid() }}
+{sig_bounds(18 * height)}
 mstore(0x1000, and(mload(0), {hex(P8)}))
 mstore(0x1020, base)
 mstore(0x1040, e)
